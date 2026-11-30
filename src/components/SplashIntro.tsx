@@ -24,7 +24,9 @@ export default function SplashIntro() {
 
   return (
     <div className={`splash${leaving ? ' splash-leaving' : ''}`} role="presentation" aria-hidden="true">
+      <div className="splash-rays" />
       <div className="splash-glow" />
+      <span className="splash-ring" />
       <img className="splash-logo" src="./team-logos/ekhaya-fc.png" alt="" width={200} height={200} />
       <span className="splash-word">EKHAYA FC</span>
       <span className="splash-tag">Together, we are home</span>

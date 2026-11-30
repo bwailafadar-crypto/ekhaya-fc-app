@@ -55,11 +55,15 @@ export default function Onboarding() {
       onTouchEnd={(e) => onUp(e.changedTouches[0].clientX)}
       onPointerDown={(e) => onDown(e.clientX)}
       onPointerUp={(e) => onUp(e.clientX)}
+      data-slide={i}
     >
       <button type="button" className="onb-skip" onClick={() => finish('/login')}>Skip</button>
 
       <div className="onb-stage" key={i}>
+        <div className="onb-rays" aria-hidden="true" />
+        <div className="onb-pitch" aria-hidden="true" />
         <div className="onb-glow" />
+        <span className="onb-ring" aria-hidden="true" />
         <img className="onb-crest" src="./team-logos/ekhaya-fc.png" alt="" width={150} height={150} />
       </div>
 
