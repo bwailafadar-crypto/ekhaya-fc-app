@@ -1,4 +1,4 @@
-// Sets the Southern Region Women's League table (Week 4) on the women's
+// Sets the Women's FAM League 2026 table (after 17/56 matches) on the women's
 // standings docs, matched by team name. WRITE=1 to save.
 const os = require('node:os'), path = require('node:path'), fs = require('node:fs')
 const { initializeApp, cert } = require('firebase-admin/app')
@@ -11,13 +11,13 @@ const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z\s]/g, ' ').repl
 
 // pos, team, P, W, D, L, GF, GA, PTS
 const T = [
-  [1, 'Allan Ladies', 4, 3, 1, 0, 9, 2, 10],
-  [2, 'Ekhaya Womens', 4, 3, 0, 1, 16, 3, 9],
-  [3, 'Bangwe All Stars', 3, 2, 0, 1, 6, 5, 6],
-  [4, 'Emmanuel Bullets', 3, 2, 0, 1, 6, 5, 6],
-  [5, 'Nsuwadzi Queens', 4, 2, 0, 2, 8, 9, 6],
-  [6, 'Ndirande Giants', 4, 1, 1, 2, 2, 5, 4],
-  [7, 'Sitima Yoce', 4, 1, 0, 3, 6, 9, 3],
+  [1, 'Ekhaya Womens', 5, 4, 0, 1, 33, 2, 12],
+  [2, 'Allan Ladies', 4, 3, 1, 0, 9, 4, 10],
+  [3, 'Nsuwadzi Queens', 5, 3, 0, 2, 11, 9, 9],
+  [4, 'Bangwe All Stars', 3, 2, 0, 1, 6, 3, 6],
+  [5, 'Emmanuel Bullets', 3, 2, 0, 1, 6, 5, 6],
+  [6, 'Ndirande Giants', 5, 1, 1, 3, 2, 8, 4],
+  [7, 'Sitima Yoce', 5, 1, 0, 4, 6, 26, 3],
   [8, 'Fomo FC', 4, 0, 0, 4, 2, 18, 0],
 ]
 
@@ -43,5 +43,5 @@ const T = [
     batch.set(p.doc.ref, { position: p.pos, played: p.P, won: p.W, drawn: p.D, lost: p.L, goalsFor: p.GF, goalsAgainst: p.GA, goalDifference: p.GD, points: p.PTS, updatedAt: FieldValue.serverTimestamp() }, { merge: true })
   }
   await batch.commit()
-  note('Saved Week 4 women\'s table.')
+  note('Saved Women\'s FAM League table (17 matches played).')
 })().catch((e) => { console.log('::error::' + e.message); process.exit(1) })
