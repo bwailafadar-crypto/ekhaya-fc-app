@@ -12,31 +12,31 @@ initializeApp({ credential: cert(JSON.parse(fs.readFileSync(kf, 'utf8'))) })
 const db = getFirestore()
 const note = (t) => console.log(process.env.GITHUB_ACTIONS ? `::notice::${t}` : t)
 const WRITE = process.env.WRITE === '1'
-const FIXTURE = process.env.FIXTURE || '2026-11-28-masters-fc-v-ekhaya-fc'
+const FIXTURE = process.env.FIXTURE || '2026-12-06-ekhaya-fc-v-mighty-wanderers'
 
-// Away squad v Masters FC (FDH Bank Premiership, 29-11-2026). Positions here are
+// Squad v Mighty Wanderers (FDH Bank Premiership, 06-12-2026). Positions here are
 // only used when a player must be CREATED; existing players keep their own data.
 const SQUAD = [
   { name: 'Clever Mkungula', pos: 'GK' },
   { name: 'Joshua Waka', pos: 'GK' },
-  { name: 'Charles Mafaiti', pos: 'DEF' },
+  { name: 'Hermas Masinja', pos: 'DEF' },
+  { name: 'Samuel Rukura', pos: 'DEF' },
   { name: 'Happy Mphepo', pos: 'DEF' },
+  { name: 'Charles Mafaiti', pos: 'DEF' },
+  { name: 'Francis Chimbayo', pos: 'DEF' },
   { name: 'Hope Mustafa', pos: 'DEF' },
   { name: 'Joseph Saiwa', pos: 'DEF' },
-  { name: 'Samuel Rukura', pos: 'DEF' },
-  { name: 'Hermas Masinja', pos: 'DEF' },
-  { name: 'Francis Chimbayo', pos: 'DEF' },
-  { name: 'Aubrey Simbi', pos: 'DEF' },
-  { name: 'Kenneth Mwale', pos: 'MID' },
+  { name: 'Andrew Lameck', pos: 'DEF' },
   { name: 'Vincent Salawira', pos: 'MID' },
   { name: 'Moses Banda', pos: 'MID' },
+  { name: 'Isaiah Nyirenda', pos: 'MID' },
   { name: 'Blessings Malinda', pos: 'MID' },
-  { name: 'John Banda', pos: 'MID' },
   { name: 'Chimwemwe Chunga', pos: 'MID' },
+  { name: 'Levison Mnyenyembe', pos: 'MID' },
   { name: 'James Lumbe', pos: 'MID' },
-  { name: 'Alfred Chizinga', pos: 'MID' },
-  { name: 'Levie Mnyenyembe', pos: 'MID' },   // matches existing "Levison Mnyenyembe"
-  { name: 'John Mchema', pos: 'FWD' },
+  { name: 'Wongani Kaponya', pos: 'MID' },
+  { name: 'Francis Mchema', pos: 'FWD' },
+  { name: 'Allen Chihana', pos: 'FWD' },
 ]
 
 const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim()
