@@ -48,6 +48,11 @@ function seenLabel(date: Date | null, now: number) {
   return `Last seen ${date.toLocaleDateString()}, ${time}`
 }
 
+/** "Chance — 10:45, Sat 6 Dec" style entry label. */
+function entryLabel(date: Date) {
+  return date.toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+}
+
 function toAccount(snapshot: QueryDocumentSnapshot<DocumentData>): FanAccount {
   const data = snapshot.data()
   const role = data.role === 'admin' || data.role === 'superadmin' ? data.role : 'fan'
@@ -114,8 +119,10 @@ export default function FansManager({ onOpenRequests }: { onOpenRequests: () => 
   const online = [...activity.entries()].filter(([, item]) => item.lastSeen && now - item.lastSeen.getTime() < ONLINE_MS)
   const activeToday = [...activity.entries()].filter(([, item]) => item.day === today)
   const topToday = [...activeToday].sort((a, b) => todayMinutes(b[1]) - todayMinutes(a[1])).slice(0, 10)
+  // Every fan who has opened the app, newest entry first — the access log.
+  const recentEntries = [...activity.entries()].filter(([, item]) => item.lastSeen).sort((a, b) => (b[1].lastSeen?.getTime() ?? 0) - (a[1].lastSeen?.getTime() ?? 0)).slice(0, 50)
   // Names for fans in the activity panels who are not in the loaded page.
-  const nameIds = [...online, ...topToday].map(([id]) => id).join(',')
+  const nameIds = [...online, ...topToday, ...recentEntries].map(([id]) => id).join(',')
   useEffect(() => {
     const wanted = nameIds.split(',').filter(Boolean).filter((id) => !(id in names) && !accounts.some((account) => account.id === id)).slice(0, 30)
     if (!wanted.length) return
@@ -322,6 +329,12 @@ export default function FansManager({ onOpenRequests }: { onOpenRequests: () => 
       </div>
       {topToday.length > 0 ? <ol className="fans-top">{topToday.map(([id, item], index) => <li key={id}><b>{index + 1}</b><span>{nameOf(id)}</span><small>{minutesLabel(todayMinutes(item))}</small></li>)}</ol>
         : <p className="fans-note">No one has used the app yet today. Times show here as fans open the app (counted only while the app is on their screen).</p>}
+      <div className="fans-recent">
+        <strong><Clock3 size={15} aria-hidden="true" /> Recent entries</strong>
+        {recentEntries.length ? <ul className="fans-recent-list">{recentEntries.map(([id, item]) => (
+          <li key={id}><b>{nameOf(id)}</b><small>{item.lastSeen ? entryLabel(item.lastSeen) : ''}</small></li>
+        ))}</ul> : <small>No fans have opened the app yet. Each fan's most recent entry (name, time and day) will be listed here.</small>}
+      </div>
     </Card>
 
     {(stats?.pending ?? 0) > 0 && <Card className="fans-requests">
