@@ -2,8 +2,8 @@
 // they spend in it (only while the app is on screen). One small write when the
 // app opens and then at most one every 5 minutes, to keep the database free.
 // The superadmin sees it in Admin → Fans.
-import { doc, increment, serverTimestamp, setDoc } from 'firebase/firestore'
-import { useEffect } from 'react'
+import { addDoc, collection, doc, increment, serverTimestamp, setDoc } from 'firebase/firestore'
+import { useEffect, useRef } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { db } from '../firebase'
 
@@ -17,6 +17,9 @@ const malawiDay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Bla
 export default function ActivityTracker() {
   const { user, profile } = useAuth()
   const uid = user && profile ? user.uid : ''
+  // Kept fresh so each logged entry carries the fan's current name.
+  const nameRef = useRef('')
+  useEffect(() => { nameRef.current = profile?.fullName || profile?.email || 'Fan' }, [profile])
 
   useEffect(() => {
     if (!uid) return
@@ -31,6 +34,7 @@ export default function ActivityTracker() {
       if (!minutes && !visit) return
       writing = true
       const today = malawiDay()
+      const wasVisit = visit
       let sameDay = false
       try { sameDay = localStorage.getItem(DAY_KEY) === `${uid}:${today}` } catch { /* storage blocked */ }
       try {
@@ -43,6 +47,10 @@ export default function ActivityTracker() {
         seconds -= minutes * 60
         visit = false
         try { localStorage.setItem(DAY_KEY, `${uid}:${today}`) } catch { /* storage blocked */ }
+        // Log each app entry as its own record (the admin access log).
+        if (wasVisit) {
+          try { await addDoc(collection(db, 'appEntries'), { uid, name: nameRef.current.slice(0, 80), at: serverTimestamp() }) } catch { /* ignore */ }
+        }
       } catch { /* offline or too soon: kept for the next write */ } finally { writing = false }
     }
 

@@ -342,6 +342,18 @@ service cloud.firestore {
       allow delete: if isSuperadmin() || (signedIn() && request.auth.uid == uid);
     }
 
+    // Per-visit app-entry log: a fan appends one small, immutable record each
+    // time they open the app; only the superadmin can read it.
+    match /appEntries/{entryId} {
+      allow read: if isSuperadmin();
+      allow create: if signedIn() && request.auth.uid == request.resource.data.uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'at'])
+        && request.resource.data.at == request.time
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80;
+      allow update: if false;
+      allow delete: if isSuperadmin();
+    }
+
     match /standings/{standingId} {
       allow read: if signedIn();
       allow create, update, delete: if isAdmin();
