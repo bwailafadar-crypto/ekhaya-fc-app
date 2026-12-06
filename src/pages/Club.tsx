@@ -60,7 +60,7 @@ function EditClub({ info, onDone }: { info: ClubInfo; onDone: () => void }) {
       </div>
       <label className="admin-field"><span>Home ground</span><input name="ground" defaultValue={info.ground ?? 'Chiwembe Stadium, Blantyre'} /></label>
       <label className="admin-field"><span>Our story</span><textarea name="story" rows={6} defaultValue={info.story ?? ''} placeholder="How the club started, key moments…" /></label>
-      <label className="admin-field"><span>Other honours: one per line, "Title | Year | Note"</span><textarea name="honours" rows={4} defaultValue={toLines(info.honours ?? [], ['title', 'year', 'note'])} placeholder="Promotion to FDH Championship | 2024" /></label>
+      <label className="admin-field"><span>Other honours: one per line, "Title | Year | Note"</span><textarea name="honours" rows={4} defaultValue={toLines(info.honours ?? [], ['title', 'year', 'note'])} placeholder="Promotion to FDH Bank Premiership | 2024" /></label>
       <label className="admin-field"><span>Legends: one per line, "Name | Why"</span><textarea name="legends" rows={4} defaultValue={toLines(info.legends ?? [], ['name', 'note'])} placeholder="Name | First captain, 120 games" /></label>
       <p className="live-help">Cup finals Ekhaya win are added to the trophy cabinet automatically from the results.</p>
       <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save club page'}</Button>

@@ -3,7 +3,7 @@ export type CompetitionKind = 'league' | 'cup'
 export type Competition = { id: string; name: string; short: string; kind: CompetitionKind }
 
 export const COMPETITIONS: Competition[] = [
-  { id: 'league', name: 'FDH Championship', short: 'League', kind: 'league' },
+  { id: 'league', name: 'FDH Bank Premiership', short: 'League', kind: 'league' },
   { id: 'airtel-top-8', name: 'Airtel Top 8', short: 'Airtel Top 8', kind: 'cup' },
   { id: 'castel-cup', name: 'Castel Cup', short: 'Castel Cup', kind: 'cup' },
 ]

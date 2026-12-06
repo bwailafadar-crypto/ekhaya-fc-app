@@ -26,8 +26,8 @@ test('competitions: cups are recognised, everything else is league', () => {
   assert.ok(!matchesFilter('TNM Super League', 'cups'))
   assert.ok(matchesFilter('anything', 'all'))
   // Matches saved under the league's old name show its current name.
-  assert.equal(competitionLabel('TNM Super League'), 'FDH Championship')
-  assert.equal(competitionLabel('FDH Championship'), 'FDH Championship')
+  assert.equal(competitionLabel('TNM Super League'), 'FDH Bank Premiership')
+  assert.equal(competitionLabel('FDH Championship'), 'FDH Bank Premiership')
   assert.equal(competitionLabel('Airtel Top 8'), 'Airtel Top 8')
 })
 
