@@ -4,14 +4,15 @@ const { initializeApp, cert } = require('firebase-admin/app'); const { getFirest
 initializeApp({ credential: cert(JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS||path.join(os.homedir(),'ekhaya-keys','firebase-sa.json'),'utf8'))) })
 const db=getFirestore(); const note=(t)=>console.log(process.env.GITHUB_ACTIONS?`::notice::${t}`:t)
 const WRITE=process.env.WRITE==='1'
-const FIXTURE=process.env.FIXTURE||'2026-11-28-masters-fc-v-ekhaya-fc'
+const FIXTURE=process.env.FIXTURE||'2026-12-06-ekhaya-fc-v-mighty-wanderers'
 
-// Starting XI v Masters FC
-const STARTERS=['Clever Mkungula','Samuel Rukura','Happy Mphepo','Charles Mafaiti','Aubrey Simbi',
-  'Vincent Salawira','Moses Banda','Blessings Malinda','Levison Mnyenyembe','Chimwemwe Chunga','John Mchema']
+// Starting XI v Mighty Wanderers (06-12-2026)
+const STARTERS=['Clever Mkungula','Hermas Masinja','Happy Mphepo','Charles Mafaiti','Samuel Rukura',
+  'Vincent Salawira','Moses Banda','Blessings Malinda','Levison Mnyenyembe','Chimwemwe Chunga','Francis Mchema']
 // Substitutes
-const SUBS=['Joshua Waka','Hermas Masinja','Francis Chimbayo','Hope Mustafa','Joseph Saiwa',
-  'Kenneth Mwale','John Banda','Alfred Chizinga','James Lumbe']
+const SUBS=['Joshua Waka','Andrew Lameck','Hope Mustafa','Francis Chimbayo','Joseph Saiwa',
+  'Isaiah Nyirenda','Wongani Kaponya','Allen Chihana','James Lumbe']
+const CAPTAIN='Happy Mphepo'
 
 const norm=(s)=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim()
 const surname=(s)=>norm(s).split(' ').pop()
@@ -34,7 +35,9 @@ const surname=(s)=>norm(s).split(' ').pop()
   note(`XI (${starting.length}): ${STARTERS.join(', ')}`)
   note(`Subs (${bench.length}): ${SUBS.join(', ')}`)
   if(starting.length!==11){console.log('::error::XI is not 11');process.exit(1)}
+  const captainId=CAPTAIN?resolve(CAPTAIN):null
+  if(captainId) note(`Captain: ${CAPTAIN}`)
   if(!WRITE){note('DRY RUN (WRITE=1 to save).');return}
-  await db.doc(`fixtures/${FIXTURE}`).set({ startingPlayerIds:starting, benchPlayerIds:bench, lineupConfirmed:true, updatedAt:FieldValue.serverTimestamp() },{merge:true})
+  await db.doc(`fixtures/${FIXTURE}`).set({ startingPlayerIds:starting, benchPlayerIds:bench, ...(captainId?{captainId}:{}), lineupConfirmed:true, updatedAt:FieldValue.serverTimestamp() },{merge:true})
   note('Saved line-up: 11 starters, '+bench.length+' subs.')
 })().catch(e=>{console.log('::error::'+e.message);process.exit(1)})
