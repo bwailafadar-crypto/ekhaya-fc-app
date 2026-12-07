@@ -2409,6 +2409,7 @@ select.auth-input { appearance: auto; }
 .report-timeline { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; position: relative; }
 .report-timeline li { display: grid; grid-template-columns: 38px 24px 1fr; align-items: center; gap: 6px; padding: 7px 8px; border-radius: 12px; background: #fff; }
 .report-timeline li.kind-goal { background: linear-gradient(90deg, #fff3c4, #fff); }
+.report-goal-emoji { font-size: 16px; line-height: 1; }
 .report-timeline li.away { grid-template-columns: 1fr 24px 38px; text-align: right; }
 .report-timeline li.away b { order: 3; }
 .report-timeline li.away .report-ev-icon { order: 2; }
