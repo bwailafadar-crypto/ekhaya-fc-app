@@ -871,7 +871,11 @@ export default function LiveMatch() {
           if (row.ref.path === awayRow.ref.path) return { ...row, data: applyResult(row.data, awayGoals, homeGoals, awayOutcome, { fixtureId: fixtureSnapshot.id, opponent: fixture.home, date: String(fixture.date).slice(0, 10), home: false }) }
           return row
         })
-        nextRows.sort((a, b) => b.data.points - a.data.points || b.data.goalDifference - a.data.goalDifference || b.data.goalsFor - a.data.goalsFor || a.data.position - b.data.position)
+        // Rank ONLY the teams in this match's league (men or women), so the two
+        // leagues are never merged into one 1..N numbering.
+        const matchSquad = fixture.squad ?? 'men'
+        const leagueRows = nextRows.filter((row) => (row.data.squad ?? 'men') === matchSquad)
+        leagueRows.sort((a, b) => b.data.points - a.data.points || b.data.goalDifference - a.data.goalDifference || b.data.goalsFor - a.data.goalsFor || a.data.position - b.data.position)
 
         const playerUpdates = new Map<string, PlayerStats>()
         const playerData = new Map<string, Player>()
@@ -951,7 +955,7 @@ export default function LiveMatch() {
             : { statsApplied: true, statsSkipped: false, statsAppliedChanges: { standings: standingChanges, players: isPractice ? {} : playerDeltas } }),
           finishedAt: serverTimestamp(), updatedAt: serverTimestamp(),
         })
-        nextRows.forEach((row, index) => {
+        leagueRows.forEach((row, index) => {
           // previousPosition drives the ▲ ▼ arrows on the league table.
           const oldPosition = Number(row.data.position ?? index + 1)
           const staleArrow = row.data.previousPosition != null && row.data.previousPosition !== oldPosition
@@ -1064,7 +1068,9 @@ export default function LiveMatch() {
         })
         if (mode === 'reset') eventDocs.forEach((snapshot) => { if (snapshot.exists()) transaction.delete(snapshot.ref) })
         if (fixture.statsApplied && changes) {
-          reversedRows.forEach((row, index) => {
+          // Renumber only this match's league (men or women), never both at once.
+          const matchSquad = fixture.squad ?? 'men'
+          reversedRows.filter((row) => (row.data.squad ?? 'men') === matchSquad).forEach((row, index) => {
             if (row.data.position !== index + 1 || changes.standings.some((item) => item.standingId === row.ref.id)) {
               transaction.update(row.ref, { ...row.data, position: index + 1, updatedAt: serverTimestamp() })
             }
