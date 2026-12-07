@@ -660,8 +660,7 @@ html:has(.install-page), body:has(.install-page) { min-width: 0; }
 .mt-body { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .mt-body.is-goal .mt-text b { font-weight: 800; }
 .mt-ic { flex: 0 0 auto; display: inline-grid; place-items: center; width: 18px; height: 18px; }
-.mt-ic.mt-goal { color: var(--ink); }
-.mt-ic.mt-goal.club { color: var(--gold-dark); }
+.mt-ic.mt-goal { font-size: 14px; line-height: 1; }
 .mt-ic.mt-card { width: 12px; height: 16px; border-radius: 2px; }
 .mt-ic.mt-card-yellow { background: #F6C915; }
 .mt-ic.mt-card-red { background: #E4322B; }

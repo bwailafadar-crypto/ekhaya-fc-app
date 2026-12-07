@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Goal, Repeat } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, Repeat } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { MatchEvent } from '../types'
 
@@ -20,7 +20,7 @@ type Props = {
 const half = (minute: number) => (minute <= 45 ? 1 : 2)
 
 function EventIcon({ event, club }: { event: MatchEvent; club: boolean }) {
-  if (event.kind === 'goal') return <span className={`mt-ic mt-goal${club ? ' club' : ''}`}><Goal size={14} /></span>
+  if (event.kind === 'goal') return <span className={`mt-ic mt-goal${club ? ' club' : ''}`} role="img" aria-label="Goal">⚽</span>
   if (event.kind === 'card') return <span className={`mt-ic mt-card mt-card-${event.card === 'red' ? 'red' : 'yellow'}`} aria-label={`${event.card === 'red' ? 'Red' : 'Yellow'} card`} />
   if (event.kind === 'substitution') return <span className="mt-ic mt-sub"><ArrowUpRight size={12} className="in" /><ArrowDownRight size={12} className="out" /></span>
   return <span className="mt-ic mt-note"><Repeat size={12} /></span>
