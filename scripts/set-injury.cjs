@@ -1,24 +1,17 @@
-// Marks players injured or fit by name. NAMES="Kumwembe=in; Chizinga=in" where
-// in/injured = injured, out/fit = fit. Each name matches one player's full name.
-const os=require('node:os');const path=require('node:path');const fs=require('node:fs')
-const {initializeApp,cert}=require('firebase-admin/app');const {getFirestore}=require('firebase-admin/firestore')
-const apply=process.argv.includes('--apply')
-const kf=process.env.GOOGLE_APPLICATION_CREDENTIALS||path.join(os.homedir(),'ekhaya-keys','firebase-sa.json')
-initializeApp({credential:cert(JSON.parse(fs.readFileSync(kf,'utf8')))});const db=getFirestore()
-const out=(t)=>console.log(process.env.GITHUB_ACTIONS?`::notice::${t}`:t)
+// Sets a player's injured flag. PLAYER="name" INJURED=0|1 WRITE=1
+const os=require('node:os'),path=require('node:path'),fs=require('node:fs')
+const { initializeApp, cert } = require('firebase-admin/app'); const { getFirestore, FieldValue } = require('firebase-admin/firestore')
+initializeApp({credential:cert(JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS||path.join(os.homedir(),'ekhaya-keys','firebase-sa.json'),'utf8')))})
+const db=getFirestore(); const note=t=>console.log(process.env.GITHUB_ACTIONS?`::notice::${t}`:t)
+const WRITE=process.env.WRITE==='1'; const INJURED=process.env.INJURED==='1'
+const NAME=process.env.PLAYER||'Alfred Chizinga'
+const norm=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim(); const sur=s=>norm(s).split(' ').pop()
 ;(async()=>{
-  const want=String(process.env.NAMES||'').split(/[;,]/).map(p=>p.split('=').map(x=>x.trim())).filter(([n])=>n)
-  if(!want.length)throw new Error('Set NAMES like "Kumwembe=in; Chizinga=in"')
-  const players=(await db.collection('players').get()).docs.map(d=>({id:d.id,ref:d.ref,...d.data()}))
-  let bad=0
-  for(const [name,stateRaw] of want){
-    const injured=/^(in|injured|hurt|yes|true)$/i.test(stateRaw||'in')
-    const found=players.filter(p=>String(p.name||'').toLowerCase().includes(name.toLowerCase()))
-    if(found.length!==1){out(`✖ ${name}: ${found.length} players match (${found.map(p=>p.name).join(', ')||'none'})`);bad++;continue}
-    const p=found[0]
-    out(`${apply?'✔':'•'} ${p.name}: ${injured?'INJURED':'fit'}`)
-    if(apply)await p.ref.update({injured, updatedAt:new Date()})
-  }
-  if(!apply)out('Preview only. Add --apply to save.')
-  if(bad)process.exit(1)
+  const men=(await db.collection('players').get()).docs.filter(d=>(d.data().squad??'men')==='men')
+  const p=men.find(d=>norm(d.data().name)===norm(NAME)) || (men.filter(d=>sur(d.data().name)===sur(NAME)).length===1?men.find(d=>sur(d.data().name)===sur(NAME)):null)
+  if(!p){console.log(`::error::player "${NAME}" not found`);process.exit(1)}
+  note(`${p.data().name}: injured ${p.data().injured} -> ${INJURED}`)
+  if(!WRITE){note('DRY RUN (WRITE=1 to save).');return}
+  await p.ref.set({ injured:INJURED, updatedAt:FieldValue.serverTimestamp() },{merge:true})
+  note(`Saved: ${p.data().name} injured=${INJURED}.`)
 })().catch(e=>{console.log('::error::'+e.message);process.exit(1)})

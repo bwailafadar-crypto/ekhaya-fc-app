@@ -1,31 +1,24 @@
-name: Set player injuries
+name: Set injury
 on:
   workflow_dispatch:
     inputs:
-      names:
-        description: 'Name=in/out, separated by ; e.g. Kumwembe=in; Chizinga=out'
-        required: true
-      mode:
-        type: choice
-        options: [preview, apply]
-        default: preview
+      player: { description: "player name", required: true }
+      injured: { description: "1 injured, 0 fit", required: false, default: "0" }
+      write: { description: "1 to save", required: false, default: "0" }
 jobs:
-  injury:
+  run:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with: { sparse-checkout: scripts/set-injury.cjs, sparse-checkout-cone-mode: false }
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
-      - run: npm ci --ignore-scripts
+        with: { node-version: 22 }
+      - run: npm i firebase-admin@12 --no-save --no-audit --no-fund
       - name: Write key
         env: { FIREBASE_SA: "${{ secrets.FIREBASE_SA }}" }
-        run: |
-          printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
-          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
-      - name: Set injuries
-        env: { NAMES: "${{ inputs.names }}" }
-        run: node scripts/set-injury.cjs ${{ inputs.mode == 'apply' && '--apply' || '' }}
-      - name: Remove key
-        if: always()
+        run: printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"; echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - run: node scripts/set-injury.cjs
+        env: { PLAYER: "${{ github.event.inputs.player }}", INJURED: "${{ github.event.inputs.injured }}", WRITE: "${{ github.event.inputs.write }}" }
+      - if: always()
         run: rm -f "$RUNNER_TEMP/sa.json"
