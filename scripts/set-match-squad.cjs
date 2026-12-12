@@ -12,31 +12,32 @@ initializeApp({ credential: cert(JSON.parse(fs.readFileSync(kf, 'utf8'))) })
 const db = getFirestore()
 const note = (t) => console.log(process.env.GITHUB_ACTIONS ? `::notice::${t}` : t)
 const WRITE = process.env.WRITE === '1'
-const FIXTURE = process.env.FIXTURE || '2026-12-06-ekhaya-fc-v-mighty-wanderers'
+const FIXTURE = process.env.FIXTURE || '2026-12-13-moyale-barracks-v-ekhaya-fc'
 
-// Squad v Mighty Wanderers (FDH Bank Premiership, 06-12-2026). Positions here are
-// only used when a player must be CREATED; existing players keep their own data.
+// Away squad v Moyale Barracks (FDH Bank Premiership, Mzuzu Stadium, 13-12-2026).
+// Positions here are only used when a player must be CREATED; existing players
+// keep their own data. Source: club "Away Squad" team-sheet graphic.
 const SQUAD = [
   { name: 'Clever Mkungula', pos: 'GK' },
   { name: 'Joshua Waka', pos: 'GK' },
-  { name: 'Hermas Masinja', pos: 'DEF' },
-  { name: 'Samuel Rukura', pos: 'DEF' },
-  { name: 'Happy Mphepo', pos: 'DEF' },
   { name: 'Charles Mafaiti', pos: 'DEF' },
-  { name: 'Francis Chimbayo', pos: 'DEF' },
+  { name: 'Happy Mphepo', pos: 'DEF' },
   { name: 'Hope Mustafa', pos: 'DEF' },
-  { name: 'Joseph Saiwa', pos: 'DEF' },
+  { name: 'Samuel Rukura', pos: 'DEF' },
+  { name: 'Joseph McDonald', pos: 'DEF' },
+  { name: 'Francis Chimbayo', pos: 'DEF' },
   { name: 'Andrew Lameck', pos: 'DEF' },
+  { name: 'Isaiah Nyirenda', pos: 'MID' },
   { name: 'Vincent Salawira', pos: 'MID' },
   { name: 'Moses Banda', pos: 'MID' },
-  { name: 'Isaiah Nyirenda', pos: 'MID' },
+  { name: 'Joseph Saiwa', pos: 'MID' },
   { name: 'Blessings Malinda', pos: 'MID' },
   { name: 'Chimwemwe Chunga', pos: 'MID' },
-  { name: 'Levison Mnyenyembe', pos: 'MID' },
-  { name: 'James Lumbe', pos: 'MID' },
   { name: 'Wongani Kaponya', pos: 'MID' },
-  { name: 'Francis Mchema', pos: 'FWD' },
+  { name: 'Alfred Chizinga', pos: 'MID' },
+  { name: 'Levie Mnyenyembe', pos: 'MID' },
   { name: 'Allen Chihana', pos: 'FWD' },
+  { name: 'John Mchema', pos: 'FWD' },
 ]
 
 const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim()
