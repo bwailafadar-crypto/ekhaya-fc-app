@@ -1,5 +1,7 @@
 // Overwrites the men's league standings with the official table. node scripts/set-mens-table.cjs (WRITE=1)
-// Source: official FDH Bank Premiership table after the 06-12-2026 round.
+// Source: FDH Bank Premiership table as of 12-12-2026 (Flashscore), carried forward
+// from the live table. This round: Mighty 3-0 Mitundu, Creck 4-1 Kamuzu,
+// Blue Eagles 0-0 Karonga, MAFCO 3-0 Dedza. (MAFCO/Dedza W-D-L split reconstructed.)
 // Positions 1-16 are set explicitly, and only men's rows are touched (squad != women),
 // so the men's and women's tables are never merged.
 const os=require('node:os'),path=require('node:path'),fs=require('node:fs')
@@ -11,21 +13,21 @@ const WRITE=process.env.WRITE==='1'
 // id: [pos, P, W, D, L, GF, GA, PTS, form(oldest-first)]
 const T={
  'big-bullets':[1,22,14,7,1,33,11,49,'WWWDW'],
- 'silver-strikers':[2,22,12,7,3,31,15,43,'DWWDW'],
- 'mighty-wanderers':[3,22,11,7,4,34,16,40,'DWLDL'],
- 'blue-eagles':[4,22,12,2,8,32,25,38,'LDLLW'],
+ 'mighty-wanderers':[2,23,12,7,4,37,16,43,'WLDLW'],
+ 'silver-strikers':[3,22,12,7,3,31,15,43,'DWWDW'],
+ 'blue-eagles':[4,23,12,3,8,32,25,39,'DLLWD'],
  'ekhaya-fc':[5,22,8,8,6,23,18,32,'WLDWW'],
- 'mitundu-baptist':[6,22,7,10,5,21,19,31,'WDWDD'],
- 'chitipa-united':[7,21,8,5,8,14,20,29,'LDLWD'],
- 'red-lions':[8,21,7,7,7,18,18,28,'DLLWW'],
- 'masters-fc':[9,22,7,6,9,24,24,27,'DLLLD'],
+ 'mitundu-baptist':[6,23,7,10,6,21,22,31,'DWDDL'],
+ 'chitipa-united':[7,22,8,6,8,14,20,30,'DLWDD'],
+ 'red-lions':[8,22,7,8,7,18,18,29,'LLWWD'],
+ 'masters-fc':[9,22,7,6,9,23,23,27,'DLLLD'],
  'moyale-barracks':[10,22,6,9,7,22,25,27,'DWLDD'],
- 'civo-united':[11,22,6,6,10,12,19,24,'LDDDL'],
- 'dedza-dynamos':[12,22,5,8,9,15,27,23,'DLLLW'],
- 'kamuzu-barracks':[13,22,5,6,11,20,27,21,'DWDWL'],
- 'creck-sporting':[14,22,5,6,11,15,23,21,'WDLWD'],
- 'mafco':[15,22,5,5,12,16,28,20,'LWWDL'],
- 'karonga-united':[16,22,4,7,11,19,34,19,'DLDLL'],
+ 'creck-sporting':[11,23,6,6,11,19,24,24,'DLWDW'],
+ 'civo-united':[12,22,6,6,10,12,19,24,'LDDDL'],
+ 'mafco':[13,23,6,6,11,20,29,24,'WWDLW'],
+ 'kamuzu-barracks':[14,23,5,6,12,21,31,21,'WDWLL'],
+ 'dedza-dynamos':[15,23,5,6,12,15,30,21,'LLLWL'],
+ 'karonga-united':[16,23,4,8,11,19,34,20,'LDLLD'],
 }
 ;(async()=>{
   const batch=db.batch(); let n=0
