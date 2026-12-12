@@ -60,7 +60,7 @@ async function main() {
   try { debug = await makeDebugToken(); say('App Check debug token minted for this run') } catch (e) { notes.push(`App Check debug token unavailable: ${e.message.slice(0, 120)}`) }
   const browser = await chromium.launch()
   try {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Mobile Safari/537.36 EkhayaQA' })
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: 'reduce', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Mobile Safari/537.36 EkhayaQA' })
     if (debug.token) await ctx.addInitScript((t) => { self.FIREBASE_APPCHECK_DEBUG_TOKEN = t }, debug.token)
     await ctx.addInitScript(() => { try { localStorage.setItem('ekhaya-install-dismissed', '1') } catch {} ; document.addEventListener('securitypolicyviolation', (e) => console.error(`CSP blocked ${e.violatedDirective}: ${e.blockedURI}`)) })
     const page = await ctx.newPage()
@@ -74,7 +74,10 @@ async function main() {
     await page.goto(`${BASE}/#/login`, { waitUntil: 'networkidle', timeout: 60000 }).catch(() => undefined)
     await page.fill('#login-email', email)
     await page.fill('#login-password', password)
-    await page.locator('form button[type="submit"]').first().click()
+    // The branded sign-in CTA carries a continuous animation (is-flying), so a
+    // normal click waits forever for it to "settle". Force the tap past the
+    // stability check — a real person taps it fine.
+    await page.locator('form button[type="submit"]').first().click({ force: true }).catch((e) => problems.push(`sign-in: could not tap submit (${e.message.slice(0, 80)})`))
     await page.waitForURL((u) => !String(u).includes('/login'), { timeout: 30000 }).catch(() => problems.push('sign-in: did not leave the sign-in page'))
     await page.waitForTimeout(3000)
 
