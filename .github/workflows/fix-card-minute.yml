@@ -1,0 +1,31 @@
+name: Fix card minute
+on:
+  workflow_dispatch:
+    inputs:
+      write: { description: "1 to apply", required: false, default: "0" }
+      fixture: { description: "Fixture id", required: false, default: "2026-12-13-moyale-barracks-v-ekhaya-fc" }
+      player: { description: "Player name", required: false, default: "rukura" }
+      card: { description: "yellow or red", required: false, default: "yellow" }
+      minute: { description: "Target minute", required: false, default: "" }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: scripts/fix-card-minute.cjs, sparse-checkout-cone-mode: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i firebase-admin@12 --no-save --no-audit --no-fund
+      - name: Write key
+        env: { FIREBASE_SA: "${{ secrets.FIREBASE_SA }}" }
+        run: printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"; echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - run: node scripts/fix-card-minute.cjs
+        env:
+          WRITE: "${{ github.event.inputs.write }}"
+          FIXTURE: "${{ github.event.inputs.fixture }}"
+          PLAYER: "${{ github.event.inputs.player }}"
+          CARD: "${{ github.event.inputs.card }}"
+          MINUTE: "${{ github.event.inputs.minute }}"
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
