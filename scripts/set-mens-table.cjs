@@ -1,7 +1,6 @@
 // Overwrites the men's league standings with the official table. node scripts/set-mens-table.cjs (WRITE=1)
-// Source: FDH Bank Premiership table as of 12-12-2026 (Flashscore), carried forward
-// from the live table. This round: Mighty 3-0 Mitundu, Creck 4-1 Kamuzu,
-// Blue Eagles 0-0 Karonga, MAFCO 3-0 Dedza. (MAFCO/Dedza W-D-L split reconstructed.)
+// Source: official FDH Bank Premiership "Log Table - Week 23" (Sun 13-12-2026),
+// full W-D-L columns. Ekhaya 2-1 Moyale already in from the live match centre.
 // Positions 1-16 are set explicitly, and only men's rows are touched (squad != women),
 // so the men's and women's tables are never merged.
 const os=require('node:os'),path=require('node:path'),fs=require('node:fs')
@@ -12,21 +11,21 @@ const WRITE=process.env.WRITE==='1'
 // form is stored oldest-first (newest last) — exactly as shown with newest on the right.
 // id: [pos, P, W, D, L, GF, GA, PTS, form(oldest-first)]
 const T={
- 'big-bullets':[1,22,14,7,1,33,11,49,'WWWDW'],
- 'mighty-wanderers':[2,23,12,7,4,37,16,43,'WLDLW'],
- 'silver-strikers':[3,22,12,7,3,31,15,43,'DWWDW'],
+ 'big-bullets':[1,23,15,7,1,35,12,52,'WWDWW'],
+ 'silver-strikers':[2,23,13,7,3,36,17,46,'WWDWW'],
+ 'mighty-wanderers':[3,23,12,7,4,37,16,43,'WLDLW'],
  'blue-eagles':[4,23,12,3,8,32,25,39,'DLLWD'],
- 'ekhaya-fc':[5,22,8,8,6,23,18,32,'WLDWW'],
- 'mitundu-baptist':[6,23,7,10,6,21,22,31,'DWDDL'],
- 'chitipa-united':[7,22,8,6,8,14,20,30,'DLWDD'],
- 'red-lions':[8,22,7,8,7,18,18,29,'LLWWD'],
- 'masters-fc':[9,22,7,6,9,23,23,27,'DLLLD'],
- 'moyale-barracks':[10,22,6,9,7,22,25,27,'DWLDD'],
- 'creck-sporting':[11,23,6,6,11,19,24,24,'DLWDW'],
- 'civo-united':[12,22,6,6,10,12,19,24,'LDDDL'],
- 'mafco':[13,23,6,6,11,20,29,24,'WWDLW'],
+ 'ekhaya-fc':[5,23,9,8,6,25,19,35,'LDWWW'],
+ 'mitundu-baptist':[6,23,7,10,6,21,21,31,'DWDDL'],
+ 'chitipa-united':[7,23,8,6,9,14,23,30,'LWDDL'],
+ 'red-lions':[8,23,7,8,8,19,20,29,'LWWDL'],
+ 'masters-fc':[9,23,7,6,10,25,28,27,'LLLDL'],
+ 'moyale-barracks':[10,23,6,9,8,23,27,27,'WLDDL'],
+ 'civo-united':[11,23,7,6,10,15,19,27,'DDDLW'],
+ 'creck-sporting':[12,23,6,6,11,19,24,24,'DLWDW'],
+ 'mafco':[13,23,6,6,11,20,29,24,'WWDLD'],
  'kamuzu-barracks':[14,23,5,6,12,21,31,21,'WDWLL'],
- 'dedza-dynamos':[15,23,5,6,12,15,30,21,'LLLWL'],
+ 'dedza-dynamos':[15,23,4,9,10,15,30,21,'LLLWD'],
  'karonga-united':[16,23,4,8,11,19,34,20,'LDLLD'],
 }
 ;(async()=>{
