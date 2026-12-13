@@ -9,10 +9,12 @@
 // The PayChangu secret key comes from the PAYCHANGU_SECRET_KEY setting, which the
 // deploy job writes from the GitHub secret of the same name.
 const { onRequest } = require('firebase-functions/v2/https')
+const { onDocumentCreated } = require('firebase-functions/v2/firestore')
 const { setGlobalOptions } = require('firebase-functions/v2')
 const { initializeApp } = require('firebase-admin/app')
 const { getAuth } = require('firebase-admin/auth')
 const { getFirestore, FieldValue } = require('firebase-admin/firestore')
+const { getMessaging } = require('firebase-admin/messaging')
 const { randomUUID } = require('node:crypto')
 
 initializeApp()
@@ -172,4 +174,54 @@ exports.shopPayWebhook = onRequest(async (req, res) => {
     }
     return res.json({ received: true, ignored: true })
   } catch { return res.status(502).json({ error: 'Will be checked again.' }) }
+})
+
+// Buzz the club's admins the moment ANYONE opens the app. Every app open writes
+// an appEntries doc (the fan access log); this fires on each one and pushes a
+// notification to every admin/superadmin device — except the person's own
+// device, so an admin opening the app never buzzes themselves.
+const APP_URL = 'https://ekhaya-fc-app.web.app'
+const DEAD_TOKEN = new Set(['messaging/registration-token-not-registered', 'messaging/invalid-registration-token', 'messaging/invalid-argument'])
+
+exports.onAppEntry = onDocumentCreated('appEntries/{entryId}', async (event) => {
+  const entry = event.data && event.data.data()
+  if (!entry) return
+  const name = String(entry.name || 'Someone').slice(0, 80)
+  const enteredBy = String(entry.uid || '')
+
+  // Who are the admins? (role admin/superadmin, stored on the user doc.)
+  const adminSnap = await db.collection('users').where('role', 'in', ['admin', 'superadmin']).get()
+  const adminUids = adminSnap.docs.map((d) => d.id)
+  if (!adminUids.length) return
+
+  // Their devices — never buzz an admin about their own entry.
+  const tokens = []
+  for (let i = 0; i < adminUids.length; i += 30) {
+    const chunk = adminUids.slice(i, i + 30)
+    const snap = await db.collection('pushTokens').where('uid', 'in', chunk).get()
+    snap.forEach((doc) => { if (doc.get('uid') !== enteredBy) tokens.push(doc.id) })
+  }
+  if (!tokens.length) return
+
+  const link = `${APP_URL}/#/admin`
+  const title = 'App opened'
+  const body = `${name} just opened the Ekhaya FC app`
+  const dead = []
+  for (let i = 0; i < tokens.length; i += 500) {
+    const batch = tokens.slice(i, i + 500)
+    const result = await getMessaging().sendEachForMulticast({
+      tokens: batch,
+      webpush: {
+        notification: { title, body, icon: `${APP_URL}/pwa-icon-192.png`, badge: `${APP_URL}/pwa-icon-192.png`, tag: 'ekhaya-app-entry', renotify: true },
+        fcmOptions: { link },
+      },
+      data: { title, body, link },
+    })
+    result.responses.forEach((response, index) => { if (!response.success && DEAD_TOKEN.has(response.error && response.error.code)) dead.push(batch[index]) })
+  }
+  for (let i = 0; i < dead.length; i += 450) {
+    const writer = db.batch()
+    dead.slice(i, i + 450).forEach((token) => writer.delete(db.collection('pushTokens').doc(token)))
+    await writer.commit()
+  }
 })
