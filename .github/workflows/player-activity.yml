@@ -1,0 +1,22 @@
+name: Player activity
+on:
+  workflow_dispatch:
+    inputs:
+      last_n: { description: "How many recent matches", required: false, default: "5" }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: scripts/player-activity.cjs, sparse-checkout-cone-mode: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i firebase-admin@12 --no-save --no-audit --no-fund
+      - name: Write key
+        env: { FIREBASE_SA: "${{ secrets.FIREBASE_SA }}" }
+        run: printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"; echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - run: node scripts/player-activity.cjs
+        env: { LAST_N: "${{ github.event.inputs.last_n }}" }
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
