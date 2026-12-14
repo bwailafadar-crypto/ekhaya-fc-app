@@ -16,7 +16,8 @@ const N = Number(process.env.LAST_N || 5)
   ;(await db.collection('players').get()).forEach((d) => {
     const p = d.data()
     if ((p.squad || 'men') !== 'men') return
-    players[d.id] = { name: p.name, pos: p.position, yc: (p.stats || {}).yellowCards || 0, rc: (p.stats || {}).redCards || 0, g: (p.stats || {}).goals || 0, a: (p.stats || {}).assists || 0 }
+    const s = p.stats || {}
+    players[d.id] = { name: p.name, pos: p.position, yc: s.yellowCards || 0, rc: s.redCards || 0, g: s.goals || 0, a: s.assists || 0, apps: s.appearances || 0, starts: s.starts || 0, mins: s.minutes || 0 }
     byName[norm(p.name)] = d.id
     const parts = String(p.name || '').trim().split(/\s+/)
     const sn = norm(parts[parts.length - 1])
@@ -86,4 +87,10 @@ const N = Number(process.env.LAST_N || 5)
   note(`Reds (events): ${redByP.join(' · ') || 'none'}`)
   const statY = Object.values(players).filter((p) => p.yc > 0).map((p) => `${p.name} ${p.yc}`).sort()
   note(`Cross-check player.stats yellowCards: ${statY.join(' · ') || 'none'}`)
+
+  // Full season stats per player (for the complete form)
+  note('===== FULL SQUAD SEASON STATS =====')
+  const order = { GK: 0, DEF: 1, MID: 2, FWD: 3 }
+  Object.values(players).sort((a, b) => (order[a.pos] ?? 9) - (order[b.pos] ?? 9) || b.g - a.g || a.name.localeCompare(b.name))
+    .forEach((p) => note(`STAT|${p.name}|${p.pos || '-'}|apps=${p.apps}|G=${p.g}|A=${p.a}|Y=${p.yc}|R=${p.rc}`))
 })().catch((e) => { console.log('::error::' + e.message); process.exit(1) })
