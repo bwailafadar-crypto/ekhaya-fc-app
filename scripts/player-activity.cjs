@@ -9,12 +9,28 @@ const note = (t) => console.log(process.env.GITHUB_ACTIONS ? `::notice::${t}` : 
 const N = Number(process.env.LAST_N || 5)
 
 ;(async () => {
-  // Ekhaya men players
+  // Ekhaya men players + name/surname lookup (events store names, not men- ids)
   const players = {}
+  const byName = {}, bySurname = {}, surnameDupe = {}
+  const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '')
   ;(await db.collection('players').get()).forEach((d) => {
     const p = d.data()
-    if ((p.squad || 'men') === 'men') players[d.id] = { name: p.name, pos: p.position, yc: (p.stats || {}).yellowCards || 0, rc: (p.stats || {}).redCards || 0, g: (p.stats || {}).goals || 0, a: (p.stats || {}).assists || 0 }
+    if ((p.squad || 'men') !== 'men') return
+    players[d.id] = { name: p.name, pos: p.position, yc: (p.stats || {}).yellowCards || 0, rc: (p.stats || {}).redCards || 0, g: (p.stats || {}).goals || 0, a: (p.stats || {}).assists || 0 }
+    byName[norm(p.name)] = d.id
+    const parts = String(p.name || '').trim().split(/\s+/)
+    const sn = norm(parts[parts.length - 1])
+    if (sn) { if (bySurname[sn]) surnameDupe[sn] = true; else bySurname[sn] = d.id }
   })
+  // Resolve an event player to an Ekhaya men id (by men- id, full name, or unique surname); else null.
+  const resolve = (id, nm) => {
+    if (id && players[id]) return id
+    const n = norm(nm); if (!n) return null
+    if (byName[n]) return byName[n]
+    const parts = String(nm).trim().split(/\s+/); const sn = norm(parts[parts.length - 1])
+    if (sn && bySurname[sn] && !surnameDupe[sn]) return bySurname[sn]
+    return null
+  }
 
   // Played Ekhaya men fixtures, newest first
   const played = (await db.collection('fixtures').get()).docs.map((d) => ({ id: d.id, ...d.data() }))
@@ -27,7 +43,7 @@ const N = Number(process.env.LAST_N || 5)
   last.forEach((f) => { const home = /ekhaya/i.test(f.home); const us = home ? f.homeScore : f.awayScore; const them = home ? f.awayScore : f.homeScore; const opp = home ? f.away : f.home; note(`  ${String(f.date).slice(0, 10)}  ${opp}  (${us}-${them})`) })
 
   const agg = {} // last-N per player
-  const bump = (id, k) => { if (!id || !String(id).startsWith('men-')) return; (agg[id] = agg[id] || { g: 0, a: 0, y: 0, r: 0 })[k]++ }
+  const bump = (id, k) => { if (!id) return; (agg[id] = agg[id] || { g: 0, a: 0, y: 0, r: 0 })[k]++ }
   const seasonY = {}, seasonR = {}
 
   for (const f of played) {
@@ -35,10 +51,14 @@ const N = Number(process.env.LAST_N || 5)
     const inLast = lastIds.has(f.id)
     for (const e of evs) {
       if (e.kind === 'goal') {
-        if (inLast) { bump(e.playerId, 'g'); if (e.assistPlayerId) bump(e.assistPlayerId, 'a') }
-      } else if (e.kind === 'card' && String(e.playerId || '').startsWith('men-')) {
-        if (e.card === 'yellow') { seasonY[e.playerId] = (seasonY[e.playerId] || 0) + 1; if (inLast) bump(e.playerId, 'y') }
-        else if (e.card === 'red') { seasonR[e.playerId] = (seasonR[e.playerId] || 0) + 1; if (inLast) bump(e.playerId, 'r') }
+        const scorer = resolve(e.playerId, e.playerName)
+        const assist = resolve(e.assistPlayerId, e.assistPlayerName)
+        if (inLast) { if (scorer) bump(scorer, 'g'); if (assist) bump(assist, 'a') }
+      } else if (e.kind === 'card') {
+        const pid = resolve(e.playerId, e.playerName)
+        if (!pid) continue // opponent or unknown
+        if (e.card === 'yellow') { seasonY[pid] = (seasonY[pid] || 0) + 1; if (inLast) bump(pid, 'y') }
+        else if (e.card === 'red') { seasonR[pid] = (seasonR[pid] || 0) + 1; if (inLast) bump(pid, 'r') }
       }
     }
   }
