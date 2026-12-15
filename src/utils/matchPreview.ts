@@ -91,9 +91,10 @@ export function keyFacts(name: string, lines: TeamLine[], atHome: boolean): stri
   else if (winless >= 3 && wins === 0) facts.push(`${name} have not won in their last ${winless} matches.`)
   const scored = recent.filter((l) => l.gf > 0).length
   if (recent.length >= 5 && scored >= recent.length - 1) facts.push(`${name} have scored in ${scored} of their last ${recent.length} matches.`)
-  if (recent.length >= 5 && scored <= 2) facts.push(`${name} have scored in only ${scored} of their last ${recent.length} matches.`)
+  else if (recent.length >= 5 && scored === 0) facts.push(`${name} have failed to score in their last ${recent.length} matches.`)
+  else if (recent.length >= 5 && scored <= 2) facts.push(`${name} have scored in only ${scored} of their last ${recent.length} matches.`)
   const clean = recent.filter((l) => l.ga === 0).length
-  if (recent.length >= 5 && clean >= 3) facts.push(`${name} kept ${clean} clean sheets in their last ${recent.length} matches.`)
+  if (recent.length >= 5 && clean >= 3) facts.push(`${name} have kept ${clean} clean ${clean === 1 ? 'sheet' : 'sheets'} in their last ${recent.length} matches.`)
   const venue = lines.filter((l) => l.home === atHome)
   const venueUnbeaten = streak((l) => l.result !== 'L', venue)
   if (venueUnbeaten >= 3) facts.push(`${name} are unbeaten in their last ${venueUnbeaten} ${atHome ? 'home' : 'away'} matches.`)
