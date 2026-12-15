@@ -188,6 +188,16 @@ exports.onAppEntry = onDocumentCreated('appEntries/{entryId}', async (event) => 
   if (!entry) return
   const name = String(entry.name || 'Someone').slice(0, 80)
   const enteredBy = String(entry.uid || '')
+  if (!enteredBy) return
+
+  // Throttle: at most one alert per person every few minutes. This keeps the
+  // link safe to share publicly — a fan refreshing, or a bad actor opening the
+  // app in a loop, can't flood admins' phones or run up push/read costs.
+  const WINDOW_MS = 5 * 60 * 1000
+  const throttleRef = db.collection('adminAlertThrottle').doc(enteredBy)
+  const lastAt = (await throttleRef.get()).get('lastPushedAt')
+  if (lastAt && Date.now() - lastAt.toMillis() < WINDOW_MS) return
+  await throttleRef.set({ lastPushedAt: FieldValue.serverTimestamp(), name }, { merge: true })
 
   // Who are the admins? (role admin/superadmin, stored on the user doc.)
   const adminSnap = await db.collection('users').where('role', 'in', ['admin', 'superadmin']).get()
