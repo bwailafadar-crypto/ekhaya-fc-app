@@ -1,0 +1,17 @@
+name: Pay site health
+on:
+  workflow_dispatch: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Ping payment site and functions
+        run: |
+          BASE=https://ekhaya-fc-pay.netlify.app
+          for path in "/" "/.netlify/functions/shop-pay-check" "/.netlify/functions/shop-pay-start" "/.netlify/functions/pay-verify"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$BASE$path")
+            echo "::notice::GET $path -> HTTP $code"
+          done
+          body=$(curl -s -X POST -H "content-type: application/json" -d '{}' --max-time 20 -w " [HTTP:%{http_code}]" "$BASE/.netlify/functions/shop-pay-check")
+          echo "::notice::POST shop-pay-check (empty body) -> $body"
