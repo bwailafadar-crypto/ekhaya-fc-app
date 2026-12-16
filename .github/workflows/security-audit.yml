@@ -1,0 +1,26 @@
+name: Nightly security audit
+on:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
+    inputs:
+      alert:
+        description: "1 = push admins on red flags, 0 = silent test"
+        default: "1"
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: scripts/security-audit.cjs, sparse-checkout-cone-mode: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i firebase-admin@12 --no-save --no-audit --no-fund
+      - name: Write key
+        env: { FIREBASE_SA: "${{ secrets.FIREBASE_SA }}" }
+        run: printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"; echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - run: node scripts/security-audit.cjs
+        env: { ALERT: "${{ github.event.inputs.alert || '1' }}" }
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
