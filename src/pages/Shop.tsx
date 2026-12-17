@@ -478,8 +478,9 @@ function CartPanel({ settings, products, startStep, onClose, onOrders }: { setti
       const qc = qrRef.current
       if (qc) { const q = 296; g.drawImage(qc, (W - q) / 2, 348, q, q) }
       g.fillStyle = '#333333'; g.font = '400 22px Arial, sans-serif'
-      g.fillText('Present this at Ekhaya Office Park, Kristwick,', W / 2, 706)
-      g.fillText('Blantyre, Malawi, to collect your order.', W / 2, 738)
+      g.fillText('Collect at Ekhaya Office Park, Kristwick, Blantyre,', W / 2, 692)
+      g.fillText('or at any official Ekhaya shop near you.', W / 2, 722)
+      g.fillText('For more information, call 0983 333 372.', W / 2, 752)
       g.fillStyle = '#14110A'; g.font = '700 27px Arial, sans-serif'
       g.fillText(placed.paid ? `Paid · ${mwk(placed.total)}` : `Total · ${mwk(placed.total)}`, W / 2, 800)
       g.fillStyle = '#9E7C12'; g.font = '700 17px Arial, sans-serif'
@@ -511,11 +512,11 @@ function CartPanel({ settings, products, startStep, onClose, onOrders }: { setti
         <span className="shop-code-label">Your collection code</span>
         <strong className="shop-code">{placed.ref}</strong>
         <div className="shop-code-qr"><QRCodeSVG value={placed.ref} size={116} level="M" /></div>
-        <small>Present this at Ekhaya Office Park, Kristwick, Blantyre, Malawi (P.O. Box 2089) to collect your order.</small>
+        <small>Collect at Ekhaya Office Park, Kristwick, Blantyre (P.O. Box 2089), or at any official Ekhaya shop near you. For more information, call 0983 333 372.</small>
         <div className="shop-code-actions">
           <button type="button" onClick={() => { navigator.clipboard?.writeText(placed.ref).then(() => showToast('Collection code copied')).catch(() => showToast('Could not copy — write it down', 'error')) }}><Copy size={15} aria-hidden="true" /> Copy code</button>
           <button type="button" onClick={async () => {
-            const msg = `My Ekhaya FC collection code is ${placed.ref}. I'll present it at Ekhaya Office Park, Kristwick, Blantyre to collect my order (${mwk(placed.total)}).`
+            const msg = `My Ekhaya FC collection code is ${placed.ref}. I'll collect my order at Ekhaya Office Park, Kristwick, Blantyre, or any official Ekhaya shop nearby (${mwk(placed.total)}). For more information, call 0983 333 372.`
             if (typeof navigator.share === 'function') { try { await navigator.share({ title: 'Ekhaya FC order', text: msg }) } catch { /* fan cancelled */ } }
             else { try { await navigator.clipboard.writeText(msg); showToast('Copied — paste into WhatsApp, SMS or email') } catch { showToast('Could not share — copy the code instead', 'error') } }
           }}><Share2 size={15} aria-hidden="true" /> Share / save</button>
@@ -528,7 +529,7 @@ function CartPanel({ settings, products, startStep, onClose, onOrders }: { setti
       <ol className="shop-next">
         <li className="done"><b>Order sent</b><span>The club has your order.</span></li>
         {placed.paid ? <li className="done"><b>Paid with {PAY_LABEL[placed.method]}</b><span>Your payment of {mwk(placed.total)} was received.</span></li> : <li><b>{placed.method === 'cash' ? 'Club confirms' : 'Payment checked'}</b><span>{placed.method === 'cash' ? 'The club calls or WhatsApps you to confirm.' : `The club checks your ${PAY_LABEL[placed.method]} payment.`}</span></li>}
-        <li><b>Ready</b><span>{delivery === 'delivery' ? 'Your jersey is on its way.' : 'Collect at Ekhaya Office Park, Kristwick, Blantyre.'}</span></li>
+        <li><b>Ready</b><span>{delivery === 'delivery' ? 'Your jersey is on its way.' : 'Collect at Ekhaya Office Park, Kristwick, Blantyre, or any official Ekhaya shop near you.'}</span></li>
       </ol>
       {settings.whatsapp && <a className="shop-wa big" href={waLink(settings.whatsapp, placed.text)} target="_blank" rel="noopener noreferrer">Send the order on WhatsApp</a>}
       <Button type="button" variant="secondary" onClick={onOrders}>Track my order</Button>
