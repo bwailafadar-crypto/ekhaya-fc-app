@@ -3,9 +3,9 @@
 // player or your own name), wishlist, a cart and an order that goes to the
 // club on WhatsApp. /shop and /shop/:id
 import { collection, doc, onSnapshot, query, serverTimestamp, updateDoc, where, writeBatch } from 'firebase/firestore'
-import { ArrowLeft, Check, Copy, Heart, Minus, Package, Plus, Ruler, Share2, ShieldCheck, Shirt, ShoppingBag, Truck, X } from 'lucide-react'
-import { QRCodeSVG } from 'qrcode.react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { ArrowLeft, Check, Copy, Download, Heart, Minus, Package, Plus, Ruler, Share2, ShieldCheck, Shirt, ShoppingBag, Truck, X } from 'lucide-react'
+import { QRCodeCanvas, QRCodeSVG } from 'qrcode.react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
@@ -320,6 +320,7 @@ function CartPanel({ settings, products, startStep, onClose, onOrders }: { setti
   const { user, profile } = useAuth()
   const { showToast } = useToast()
   const navigate = useNavigate()
+  const qrRef = useRef<HTMLCanvasElement>(null)
   const [step, setStep] = useState<Step>(startStep)
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
@@ -432,6 +433,46 @@ function CartPanel({ settings, products, startStep, onClose, onOrders }: { setti
     return () => { stopped = true; window.clearTimeout(first) }
   }, [pin.state, pin.txRef, user, settings])
 
+  // Draw a branded collection pass (code + QR) and download it as a PNG the
+  // fan can save to their phone and show at pickup — no internet needed.
+  const downloadPass = () => {
+    if (!placed) return
+    try {
+      const W = 720, H = 1000, s = 2
+      const c = document.createElement('canvas')
+      c.width = W * s; c.height = H * s
+      const g = c.getContext('2d')
+      if (!g) { showToast('Could not create the pass', 'error'); return }
+      g.scale(s, s)
+      g.textAlign = 'center'
+      g.fillStyle = '#FBF7E9'; g.fillRect(0, 0, W, H)
+      g.fillStyle = '#0E1A2B'; g.fillRect(0, 0, W, 124)
+      g.fillStyle = '#C9A227'; g.fillRect(0, 124, W, 6)
+      g.fillStyle = '#ffffff'; g.font = '700 44px "Oswald", Arial, sans-serif'
+      g.fillText('EKHAYA FC', W / 2, 62)
+      g.fillStyle = '#C9A227'; g.font = '600 19px Arial, sans-serif'
+      g.fillText('CLUB SHOP · COLLECTION PASS', W / 2, 98)
+      g.fillStyle = '#8a6d14'; g.font = '700 22px Arial, sans-serif'
+      g.fillText('YOUR COLLECTION CODE', W / 2, 206)
+      g.fillStyle = '#0E1A2B'; g.font = '700 72px "Oswald", Arial, sans-serif'
+      g.fillText(placed.ref, W / 2, 286)
+      const qc = qrRef.current
+      if (qc) { const q = 300; g.drawImage(qc, (W - q) / 2, 330, q, q) }
+      g.fillStyle = '#333333'; g.font = '400 23px Arial, sans-serif'
+      g.fillText(`Show this at ${settings.pickupPlace}`, W / 2, 692)
+      g.fillText('to collect your order.', W / 2, 726)
+      g.fillStyle = '#0E1A2B'; g.font = '700 27px Arial, sans-serif'
+      g.fillText(placed.paid ? `Paid · ${mwk(placed.total)}` : `Total · ${mwk(placed.total)}`, W / 2, 792)
+      g.fillStyle = '#9a9a8f'; g.font = '400 16px Arial, sans-serif'
+      g.fillText('Keep this safe — one code, one order.', W / 2, 956)
+      const a = document.createElement('a')
+      a.href = c.toDataURL('image/png')
+      a.download = `ekhaya-collection-${placed.ref}.png`
+      document.body.appendChild(a); a.click(); a.remove()
+      showToast('Pass saved — check your downloads or gallery')
+    } catch { showToast('Could not save the pass', 'error') }
+  }
+
   const back = step === 'details' ? 'cart' : step === 'pay' ? 'details' : null
   return <Sheet label="Checkout" onClose={onClose} wide>
     <div className="shop-sheet-head">
@@ -458,6 +499,8 @@ function CartPanel({ settings, products, startStep, onClose, onOrders }: { setti
             else { try { await navigator.clipboard.writeText(msg); showToast('Copied — paste into WhatsApp, SMS or email') } catch { showToast('Could not share — copy the code instead', 'error') } }
           }}><Share2 size={15} aria-hidden="true" /> Share / save</button>
         </div>
+        <button type="button" className="shop-code-download" onClick={downloadPass}><Download size={16} aria-hidden="true" /> Download pass</button>
+        <QRCodeCanvas value={placed.ref} size={300} level="M" ref={qrRef} style={{ display: 'none' }} aria-hidden="true" />
       </div>
 
       <ol className="shop-next">
