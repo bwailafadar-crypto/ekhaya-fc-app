@@ -451,8 +451,8 @@ function CartPanel({ settings, products, startStep, onClose, onOrders }: { setti
       if (!g) { showToast('Could not create the pass', 'error'); return }
       g.scale(s, s)
       g.textAlign = 'center'; g.textBaseline = 'alphabetic'
-      g.fillStyle = '#FBF7E9'; g.fillRect(0, 0, W, H)
-      g.fillStyle = '#0E1A2B'; g.fillRect(0, 0, W, 150)
+      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H)
+      g.fillStyle = '#F6F0E1'; g.fillRect(0, 0, W, 150)
       g.fillStyle = '#C9A227'; g.fillRect(0, 150, W, 6)
       const title = 'EKHAYA FC'
       g.font = '700 46px "Oswald", Arial, sans-serif'
@@ -467,24 +467,24 @@ function CartPanel({ settings, products, startStep, onClose, onOrders }: { setti
         gx += box + gap
       }
       g.textAlign = 'left'; g.textBaseline = 'middle'
-      g.fillStyle = '#FFFFFF'; g.fillText(title, gx, 60)
+      g.fillStyle = '#14110A'; g.fillText(title, gx, 60)
       g.textAlign = 'center'; g.textBaseline = 'alphabetic'
-      g.fillStyle = '#C9A227'; g.font = '600 19px Arial, sans-serif'
+      g.fillStyle = '#8A6D14'; g.font = '600 19px Arial, sans-serif'
       g.fillText('CLUB SHOP · COLLECTION PASS', W / 2, 122)
       g.fillStyle = '#8A6D14'; g.font = '700 22px Arial, sans-serif'
       g.fillText('YOUR COLLECTION CODE', W / 2, 232)
-      g.fillStyle = '#0E1A2B'; g.font = '700 72px "Oswald", Arial, sans-serif'
+      g.fillStyle = '#14110A'; g.font = '700 72px "Oswald", Arial, sans-serif'
       g.fillText(placed.ref, W / 2, 310)
       const qc = qrRef.current
       if (qc) { const q = 296; g.drawImage(qc, (W - q) / 2, 348, q, q) }
       g.fillStyle = '#333333'; g.font = '400 22px Arial, sans-serif'
-      g.fillText('Present this at the Ekhaya FC clubhouse or any', W / 2, 706)
-      g.fillText('official Ekhaya shop to collect your order.', W / 2, 738)
-      g.fillStyle = '#0E1A2B'; g.font = '700 27px Arial, sans-serif'
+      g.fillText('Present this at Ekhaya Office Park, Kristwick,', W / 2, 706)
+      g.fillText('Blantyre, Malawi, to collect your order.', W / 2, 738)
+      g.fillStyle = '#14110A'; g.font = '700 27px Arial, sans-serif'
       g.fillText(placed.paid ? `Paid · ${mwk(placed.total)}` : `Total · ${mwk(placed.total)}`, W / 2, 800)
       g.fillStyle = '#9E7C12'; g.font = '700 17px Arial, sans-serif'
       g.fillText('Valid for one collection only — the code expires once used.', W / 2, 852)
-      g.fillStyle = '#9A9A8F'; g.font = '400 16px Arial, sans-serif'
+      g.fillStyle = '#A79A82'; g.font = '400 16px Arial, sans-serif'
       g.fillText('Keep this safe. One code, one order.', W / 2, 980)
       const a = document.createElement('a')
       a.href = c.toDataURL('image/png')
@@ -511,11 +511,11 @@ function CartPanel({ settings, products, startStep, onClose, onOrders }: { setti
         <span className="shop-code-label">Your collection code</span>
         <strong className="shop-code">{placed.ref}</strong>
         <div className="shop-code-qr"><QRCodeSVG value={placed.ref} size={116} level="M" /></div>
-        <small>Present this at the Ekhaya FC clubhouse or any official Ekhaya shop to collect your order.</small>
+        <small>Present this at Ekhaya Office Park, Kristwick, Blantyre, Malawi (P.O. Box 2089) to collect your order.</small>
         <div className="shop-code-actions">
           <button type="button" onClick={() => { navigator.clipboard?.writeText(placed.ref).then(() => showToast('Collection code copied')).catch(() => showToast('Could not copy — write it down', 'error')) }}><Copy size={15} aria-hidden="true" /> Copy code</button>
           <button type="button" onClick={async () => {
-            const msg = `My Ekhaya FC collection code is ${placed.ref}. I'll present it at the Ekhaya FC clubhouse or any official Ekhaya shop to collect my order (${mwk(placed.total)}).`
+            const msg = `My Ekhaya FC collection code is ${placed.ref}. I'll present it at Ekhaya Office Park, Kristwick, Blantyre to collect my order (${mwk(placed.total)}).`
             if (typeof navigator.share === 'function') { try { await navigator.share({ title: 'Ekhaya FC order', text: msg }) } catch { /* fan cancelled */ } }
             else { try { await navigator.clipboard.writeText(msg); showToast('Copied — paste into WhatsApp, SMS or email') } catch { showToast('Could not share — copy the code instead', 'error') } }
           }}><Share2 size={15} aria-hidden="true" /> Share / save</button>
@@ -528,7 +528,7 @@ function CartPanel({ settings, products, startStep, onClose, onOrders }: { setti
       <ol className="shop-next">
         <li className="done"><b>Order sent</b><span>The club has your order.</span></li>
         {placed.paid ? <li className="done"><b>Paid with {PAY_LABEL[placed.method]}</b><span>Your payment of {mwk(placed.total)} was received.</span></li> : <li><b>{placed.method === 'cash' ? 'Club confirms' : 'Payment checked'}</b><span>{placed.method === 'cash' ? 'The club calls or WhatsApps you to confirm.' : `The club checks your ${PAY_LABEL[placed.method]} payment.`}</span></li>}
-        <li><b>Ready</b><span>{delivery === 'delivery' ? 'Your jersey is on its way.' : 'Collect at the Ekhaya FC clubhouse or any official Ekhaya shop.'}</span></li>
+        <li><b>Ready</b><span>{delivery === 'delivery' ? 'Your jersey is on its way.' : 'Collect at Ekhaya Office Park, Kristwick, Blantyre.'}</span></li>
       </ol>
       {settings.whatsapp && <a className="shop-wa big" href={waLink(settings.whatsapp, placed.text)} target="_blank" rel="noopener noreferrer">Send the order on WhatsApp</a>}
       <Button type="button" variant="secondary" onClick={onOrders}>Track my order</Button>
