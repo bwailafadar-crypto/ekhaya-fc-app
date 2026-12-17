@@ -435,36 +435,57 @@ function CartPanel({ settings, products, startStep, onClose, onOrders }: { setti
 
   // Draw a branded collection pass (code + QR) and download it as a PNG the
   // fan can save to their phone and show at pickup — no internet needed.
-  const downloadPass = () => {
+  const downloadPass = async () => {
     if (!placed) return
     try {
-      const W = 720, H = 1000, s = 2
+      const logo = await new Promise<HTMLImageElement | null>((resolve) => {
+        const im = new Image()
+        im.onload = () => resolve(im)
+        im.onerror = () => resolve(null)
+        im.src = '/team-logos/ekhaya-fc.png'
+      })
+      const W = 720, H = 1020, s = 2
       const c = document.createElement('canvas')
       c.width = W * s; c.height = H * s
       const g = c.getContext('2d')
       if (!g) { showToast('Could not create the pass', 'error'); return }
       g.scale(s, s)
-      g.textAlign = 'center'
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic'
       g.fillStyle = '#FBF7E9'; g.fillRect(0, 0, W, H)
-      g.fillStyle = '#0E1A2B'; g.fillRect(0, 0, W, 124)
-      g.fillStyle = '#C9A227'; g.fillRect(0, 124, W, 6)
-      g.fillStyle = '#ffffff'; g.font = '700 44px "Oswald", Arial, sans-serif'
-      g.fillText('EKHAYA FC', W / 2, 62)
+      g.fillStyle = '#0E1A2B'; g.fillRect(0, 0, W, 150)
+      g.fillStyle = '#C9A227'; g.fillRect(0, 150, W, 6)
+      const title = 'EKHAYA FC'
+      g.font = '700 46px "Oswald", Arial, sans-serif'
+      const tw = g.measureText(title).width
+      const box = 74, gap = 16
+      const groupW = (logo ? box + gap : 0) + tw
+      let gx = (W - groupW) / 2
+      if (logo && logo.width && logo.height) {
+        const r = Math.min(box / logo.width, box / logo.height)
+        const lw = logo.width * r, lh = logo.height * r
+        g.drawImage(logo, gx + (box - lw) / 2, 60 - lh / 2, lw, lh)
+        gx += box + gap
+      }
+      g.textAlign = 'left'; g.textBaseline = 'middle'
+      g.fillStyle = '#FFFFFF'; g.fillText(title, gx, 60)
+      g.textAlign = 'center'; g.textBaseline = 'alphabetic'
       g.fillStyle = '#C9A227'; g.font = '600 19px Arial, sans-serif'
-      g.fillText('CLUB SHOP · COLLECTION PASS', W / 2, 98)
-      g.fillStyle = '#8a6d14'; g.font = '700 22px Arial, sans-serif'
-      g.fillText('YOUR COLLECTION CODE', W / 2, 206)
+      g.fillText('CLUB SHOP · COLLECTION PASS', W / 2, 122)
+      g.fillStyle = '#8A6D14'; g.font = '700 22px Arial, sans-serif'
+      g.fillText('YOUR COLLECTION CODE', W / 2, 232)
       g.fillStyle = '#0E1A2B'; g.font = '700 72px "Oswald", Arial, sans-serif'
-      g.fillText(placed.ref, W / 2, 286)
+      g.fillText(placed.ref, W / 2, 310)
       const qc = qrRef.current
-      if (qc) { const q = 300; g.drawImage(qc, (W - q) / 2, 330, q, q) }
-      g.fillStyle = '#333333'; g.font = '400 23px Arial, sans-serif'
-      g.fillText(`Show this at ${settings.pickupPlace}`, W / 2, 692)
-      g.fillText('to collect your order.', W / 2, 726)
+      if (qc) { const q = 296; g.drawImage(qc, (W - q) / 2, 348, q, q) }
+      g.fillStyle = '#333333'; g.font = '400 22px Arial, sans-serif'
+      g.fillText('Present this at the Ekhaya FC clubhouse or any', W / 2, 706)
+      g.fillText('official Ekhaya shop to collect your order.', W / 2, 738)
       g.fillStyle = '#0E1A2B'; g.font = '700 27px Arial, sans-serif'
-      g.fillText(placed.paid ? `Paid · ${mwk(placed.total)}` : `Total · ${mwk(placed.total)}`, W / 2, 792)
-      g.fillStyle = '#9a9a8f'; g.font = '400 16px Arial, sans-serif'
-      g.fillText('Keep this safe — one code, one order.', W / 2, 956)
+      g.fillText(placed.paid ? `Paid · ${mwk(placed.total)}` : `Total · ${mwk(placed.total)}`, W / 2, 800)
+      g.fillStyle = '#9E7C12'; g.font = '700 17px Arial, sans-serif'
+      g.fillText('Valid for one collection only — the code expires once used.', W / 2, 852)
+      g.fillStyle = '#9A9A8F'; g.font = '400 16px Arial, sans-serif'
+      g.fillText('Keep this safe. One code, one order.', W / 2, 980)
       const a = document.createElement('a')
       a.href = c.toDataURL('image/png')
       a.download = `ekhaya-collection-${placed.ref}.png`
@@ -490,23 +511,24 @@ function CartPanel({ settings, products, startStep, onClose, onOrders }: { setti
         <span className="shop-code-label">Your collection code</span>
         <strong className="shop-code">{placed.ref}</strong>
         <div className="shop-code-qr"><QRCodeSVG value={placed.ref} size={116} level="M" /></div>
-        <small>Show this code at {settings.pickupPlace} to collect your order — keep it safe.</small>
+        <small>Present this at the Ekhaya FC clubhouse or any official Ekhaya shop to collect your order.</small>
         <div className="shop-code-actions">
           <button type="button" onClick={() => { navigator.clipboard?.writeText(placed.ref).then(() => showToast('Collection code copied')).catch(() => showToast('Could not copy — write it down', 'error')) }}><Copy size={15} aria-hidden="true" /> Copy code</button>
           <button type="button" onClick={async () => {
-            const msg = `My Ekhaya FC collection code is ${placed.ref}. Show it at ${settings.pickupPlace} to collect my order (${mwk(placed.total)}).`
+            const msg = `My Ekhaya FC collection code is ${placed.ref}. I'll present it at the Ekhaya FC clubhouse or any official Ekhaya shop to collect my order (${mwk(placed.total)}).`
             if (typeof navigator.share === 'function') { try { await navigator.share({ title: 'Ekhaya FC order', text: msg }) } catch { /* fan cancelled */ } }
             else { try { await navigator.clipboard.writeText(msg); showToast('Copied — paste into WhatsApp, SMS or email') } catch { showToast('Could not share — copy the code instead', 'error') } }
           }}><Share2 size={15} aria-hidden="true" /> Share / save</button>
         </div>
         <button type="button" className="shop-code-download" onClick={downloadPass}><Download size={16} aria-hidden="true" /> Download pass</button>
+        <small className="shop-code-note">Valid for one collection only — the code expires the moment staff hand over your order, so a copied or shared pass can't be used twice.</small>
         <QRCodeCanvas value={placed.ref} size={300} level="M" ref={qrRef} style={{ display: 'none' }} aria-hidden="true" />
       </div>
 
       <ol className="shop-next">
         <li className="done"><b>Order sent</b><span>The club has your order.</span></li>
         {placed.paid ? <li className="done"><b>Paid with {PAY_LABEL[placed.method]}</b><span>Your payment of {mwk(placed.total)} was received.</span></li> : <li><b>{placed.method === 'cash' ? 'Club confirms' : 'Payment checked'}</b><span>{placed.method === 'cash' ? 'The club calls or WhatsApps you to confirm.' : `The club checks your ${PAY_LABEL[placed.method]} payment.`}</span></li>}
-        <li><b>Ready</b><span>{delivery === 'delivery' ? 'Your jersey is on its way.' : `Collect at ${settings.pickupPlace}.`}</span></li>
+        <li><b>Ready</b><span>{delivery === 'delivery' ? 'Your jersey is on its way.' : 'Collect at the Ekhaya FC clubhouse or any official Ekhaya shop.'}</span></li>
       </ol>
       {settings.whatsapp && <a className="shop-wa big" href={waLink(settings.whatsapp, placed.text)} target="_blank" rel="noopener noreferrer">Send the order on WhatsApp</a>}
       <Button type="button" variant="secondary" onClick={onOrders}>Track my order</Button>

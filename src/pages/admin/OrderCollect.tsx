@@ -1,4 +1,4 @@
-import { collection, doc, getDocs, limit, query, serverTimestamp, updateDoc, where } from 'firebase/firestore'
+import { collection, doc, getDocs, limit, query, runTransaction, serverTimestamp, where } from 'firebase/firestore'
 import { AlertTriangle, Ban, CheckCircle2, ScanLine, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../auth/AuthContext'
@@ -37,7 +37,18 @@ export default function OrderCollect() {
     if (!order || order === 'none') return
     setBusy(true)
     try {
-      await updateDoc(doc(db, 'shopOrders', order.id), { status: 'collected', collectedAt: serverTimestamp(), collectedBy: user?.uid ?? '', updatedAt: serverTimestamp() })
+      // Atomic single-use check: re-read the order inside a transaction so the
+      // same code can never be handed over twice, even if two staff scan a
+      // copy of the pass at the same moment.
+      const ref = doc(db, 'shopOrders', order.id)
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref)
+        if (!snap.exists()) throw new Error('This order no longer exists.')
+        const cur = snap.data() as ShopOrder
+        if (cur.status === 'collected') throw new Error(`Already collected${cur.collectedAt?.seconds ? ` on ${new Date(cur.collectedAt.seconds * 1000).toLocaleString()}` : ''}. This is a copy — do not hand over.`)
+        if (cur.status !== 'paid' && cur.status !== 'ready') throw new Error('This order is not paid yet, so it cannot be collected.')
+        tx.update(ref, { status: 'collected', collectedAt: serverTimestamp(), collectedBy: user?.uid ?? '', updatedAt: serverTimestamp() })
+      })
       void logAction('Order collected', `${order.ref} · ${order.name} · ${mwk(order.total)}`)
       setOrder({ ...order, status: 'collected' })
       showToast('Handed over. Order marked collected.')

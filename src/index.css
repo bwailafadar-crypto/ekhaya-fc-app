@@ -3010,6 +3010,7 @@ button.form-box:focus-visible { outline: 2px solid var(--gold); outline-offset: 
 .shop-code-actions button:active { transform: scale(.98); }
 .shop-code-download { width: 100%; min-height: 46px; margin-top: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 700; color: #fff; background: var(--ink); border: 0; border-radius: 11px; cursor: pointer; }
 .shop-code-download:active { transform: scale(.98); }
+.shop-code-note { color: var(--gold-dark); font-weight: 600; font-size: 11px; line-height: 1.4; max-width: 260px; }
 .shop-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 4px 0; }
 .shop-track span { height: 5px; border-radius: 3px; background: #EFEEE9; }
 .shop-track span.on { background: var(--gold); }
