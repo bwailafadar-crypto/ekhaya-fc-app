@@ -2790,7 +2790,7 @@ button.form-box:focus-visible { outline: 2px solid var(--gold); outline-offset: 
 .shirt-art { display: block; }
 
 .shop-product { display: grid; gap: 14px; }
-@media (min-width: 760px) { .shop-product { grid-template-columns: 1fr 1fr; align-items: start; } }
+@media (min-width: 1024px) { .shop-product { grid-template-columns: 1fr 1fr; align-items: start; } }
 .shop-gallery-main { position: relative; display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; padding: 14px; border-radius: 20px; background: linear-gradient(160deg, #f3efe2, #e6dfc8); }
 .shop-gallery-main .shop-img { object-fit: contain; }
 .shop-gallery-main .shirt-art { width: 92%; height: 92%; }
