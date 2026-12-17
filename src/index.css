@@ -2896,6 +2896,10 @@ button.form-box:focus-visible { outline: 2px solid var(--gold); outline-offset: 
 .shop-order-nomatch { margin: 0; padding: 14px; font-size: 13.5px; font-weight: 700; color: #A3291B; background: #FDECEA; border: 1.5px solid #E89B92; border-radius: 12px; }
 .shop-order-code { font-family: 'Oswald', sans-serif; font-size: 18px; font-weight: 600; letter-spacing: .06em; color: var(--ink); padding: 2px 9px; background: #FBF1CF; border: 1px solid var(--gold); border-radius: 8px; }
 .shop-order-collected { margin: 0; font-size: 12px; font-weight: 700; color: #2E7D4F; }
+.shop-pay-badge { margin: 2px 0 0; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 9px; }
+.shop-pay-badge.ok { color: #1E6B3A; background: #E7F4EC; }
+.shop-pay-badge.warn { color: #8A5A00; background: #FBF1DD; }
+.shop-pay-badge.bad { color: #9A2420; background: #FBE7E6; }
 .shop-collect-btn { padding: 8px 13px; font-size: 13px; font-weight: 700; color: #fff; background: #2E7D4F; border: 0; border-radius: 10px; cursor: pointer; }
 .shop-collect-btn:hover { background: #276c44; }
 .shop-orders > li > div { display: flex; align-items: center; justify-content: space-between; }

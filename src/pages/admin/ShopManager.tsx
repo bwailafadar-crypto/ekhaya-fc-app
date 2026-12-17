@@ -23,6 +23,24 @@ const BANNER_IMAGE = { maxDimension: 1080, maxBytes: 160 * 1024 }
 const LOGO_IMAGE = { maxDimension: 256, maxBytes: 30 * 1024, keepTransparency: true }
 const blank: Omit<ShopProduct, 'id'> = { name: '', category: 'kits', price: 0, sizes: [...ADULT_SIZES], images: [], personalisable: true, active: false, badge: '', colour: 'home', order: 10, description: '' }
 
+const PAY_NAME: Record<'airtel' | 'mpamba' | 'fdh' | 'cash', string> = { airtel: 'Airtel Money', mpamba: 'TNM Mpamba', fdh: 'FDH Bank', cash: 'Cash' }
+
+/** A plain-language note on where the money is, shown while an order is not yet paid. */
+function payBadge(o: ShopOrder): { cls: string; text: string } | null {
+  if (o.status === 'paid' || o.status === 'ready') return { cls: 'ok', text: `✓ Paid by ${o.payment ? PAY_NAME[o.payment.method] : 'the fan'} — confirmed by PayChangu.` }
+  if (o.status !== 'new' && o.status !== 'confirmed') return null
+  const p = o.payment
+  if (!p) return null
+  const label = PAY_NAME[p.method]
+  if (p.method === 'cash') return { cls: 'warn', text: 'Cash on collection — take the money when the fan collects, then mark paid.' }
+  if (p.provider === 'paychangu') {
+    if (p.status === 'failed') return { cls: 'bad', text: `⚠ ${label} PIN failed — the fan was NOT charged. This is not paid.` }
+    if (p.status === 'pending') return { cls: 'warn', text: `⏳ ${label} PIN sent — waiting for the fan to enter it. Not paid yet.` }
+    if (p.status === 'review') return { cls: 'warn', text: `⚠ ${label} payment under review (amount didn't match) — check before handing over.` }
+  }
+  return { cls: 'warn', text: `${label} — confirm the money reached your account, then tap “Mark paid”.` }
+}
+
 export default function ShopManager() {
   const { showToast } = useToast()
   const [products, setProducts] = useState<ShopProduct[]>([])
@@ -107,6 +125,7 @@ export default function ShopManager() {
         <p>{o.name} · <a href={`tel:${o.phone}`}>{o.phone}</a> · {o.delivery === 'delivery' ? `Deliver: ${o.address ?? ''}` : 'Pick up'} · <span className={`shop-status s-${o.status}`}>{STATUS_LABEL[o.status] ?? o.status}</span></p>
         <ul>{o.lines.map((l, i) => <li key={i}>{l.qty} × {l.name}{l.variant ? <b>, {l.variant}</b> : null}{l.size ? ` (${l.size})` : ''}{l.printName || l.printNumber ? <em> print {l.printName} {l.printNumber}</em> : null}</li>)}</ul>
         <p className="shop-order-pay">{o.payment ? <>Payment: <b>{o.payment.method === 'airtel' ? 'Airtel Money' : o.payment.method === 'mpamba' ? 'TNM Mpamba' : o.payment.method === 'fdh' ? 'FDH Bank' : 'Cash'}</b>{o.payment.txId ? <> · transaction <b>{o.payment.txId}</b></> : o.payment.method !== 'cash' ? ' · no transaction ID yet' : ''}</> : 'Payment: not chosen'}</p>
+        {(() => { const b = payBadge(o); return b ? <p className={`shop-pay-badge ${b.cls}`}>{b.text}</p> : null })()}
         {o.status === 'collected' && <p className="shop-order-collected">✓ Collected{o.collectedAt?.seconds ? ` on ${new Date(o.collectedAt.seconds * 1000).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''} — this code can't be used again.</p>}
         <div className="shop-order-actions">
           {(o.status === 'new' || o.status === 'confirmed') && <button type="button" className="shop-paid-btn" onClick={() => void setStatus(o, 'paid')}>✓ Mark paid</button>}

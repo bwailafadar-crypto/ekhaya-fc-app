@@ -211,7 +211,7 @@ export interface ShopOrder {
   deliveryFee: number
   total: number
   status: OrderStatus
-  payment?: { method: 'airtel' | 'mpamba' | 'fdh' | 'cash'; txId?: string }
+  payment?: { method: 'airtel' | 'mpamba' | 'fdh' | 'cash'; txId?: string; provider?: 'paychangu'; status?: 'pending' | 'paid' | 'failed' | 'review'; txRef?: string }
   createdAt?: { toMillis?: () => number; seconds?: number } | null
   /** Set by staff when the fan collects, so a copied pass can't be reused. */
   collectedAt?: { toMillis?: () => number; seconds?: number } | null
