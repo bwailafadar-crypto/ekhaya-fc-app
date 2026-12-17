@@ -2998,6 +2998,16 @@ button.form-box:focus-visible { outline: 2px solid var(--gold); outline-offset: 
 .shop-next li span { color: var(--muted); }
 .shop-done .button, .shop-wa.big { width: 100%; min-height: 48px; justify-content: center; }
 .shop-link.center { margin-top: 4px; }
+.shop-done.is-paid .shop-done-check { box-shadow: 0 0 0 6px rgb(30 142 62 / 15%); }
+.shop-done.is-paid h3 { color: var(--win); }
+.shop-code-card { width: 100%; display: grid; justify-items: center; gap: 8px; padding: 16px; margin: 6px 0 2px; background: #FBF7E9; border: 1px solid rgb(201 162 39 / 35%); border-radius: 16px; }
+.shop-code-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold-dark); font-weight: 700; }
+.shop-code { font-family: 'Oswald', sans-serif; font-size: 30px; letter-spacing: 2px; color: var(--ink); }
+.shop-code-qr { background: #fff; padding: 10px; border-radius: 12px; line-height: 0; }
+.shop-code-card small { color: var(--muted); font-size: 12px; max-width: 260px; }
+.shop-code-actions { display: flex; gap: 10px; width: 100%; margin-top: 4px; }
+.shop-code-actions button { flex: 1; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-size: 14px; font-weight: 700; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 11px; cursor: pointer; }
+.shop-code-actions button:active { transform: scale(.98); }
 .shop-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 4px 0; }
 .shop-track span { height: 5px; border-radius: 3px; background: #EFEEE9; }
 .shop-track span.on { background: var(--gold); }

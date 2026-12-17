@@ -3,7 +3,7 @@
 // player or your own name), wishlist, a cart and an order that goes to the
 // club on WhatsApp. /shop and /shop/:id
 import { collection, doc, onSnapshot, query, serverTimestamp, updateDoc, where, writeBatch } from 'firebase/firestore'
-import { ArrowLeft, Check, Heart, Minus, Package, Plus, Ruler, ShieldCheck, Shirt, ShoppingBag, Truck, X } from 'lucide-react'
+import { ArrowLeft, Check, Copy, Heart, Minus, Package, Plus, Ruler, Share2, ShieldCheck, Shirt, ShoppingBag, Truck, X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -440,10 +440,26 @@ function CartPanel({ settings, products, startStep, onClose, onOrders }: { setti
     </div>
     {(lines.length > 0 || step === 'done') && <Steps step={step} />}
 
-    {step === 'done' && placed ? <div className="shop-done">
+    {step === 'done' && placed ? <div className={`shop-done${placed.paid ? ' is-paid' : ''}`}>
       <div className="shop-done-check"><Check size={30} strokeWidth={3} aria-hidden="true" /></div>
-      <h3>{placed.paid ? 'Paid' : 'Order placed'}</h3>
-      <p>Your order number is <b>{placed.ref}</b> · {mwk(placed.total)}</p>
+      <h3>{placed.paid ? 'Payment successful' : 'Order placed'}</h3>
+      <p>{placed.paid ? `Your payment of ${mwk(placed.total)} was received.` : `Order total ${mwk(placed.total)}.`}</p>
+
+      <div className="shop-code-card">
+        <span className="shop-code-label">Your collection code</span>
+        <strong className="shop-code">{placed.ref}</strong>
+        <div className="shop-code-qr"><QRCodeSVG value={placed.ref} size={116} level="M" /></div>
+        <small>Show this code at {settings.pickupPlace} to collect your order — keep it safe.</small>
+        <div className="shop-code-actions">
+          <button type="button" onClick={() => { navigator.clipboard?.writeText(placed.ref).then(() => showToast('Collection code copied')).catch(() => showToast('Could not copy — write it down', 'error')) }}><Copy size={15} aria-hidden="true" /> Copy code</button>
+          <button type="button" onClick={async () => {
+            const msg = `My Ekhaya FC collection code is ${placed.ref}. Show it at ${settings.pickupPlace} to collect my order (${mwk(placed.total)}).`
+            if (typeof navigator.share === 'function') { try { await navigator.share({ title: 'Ekhaya FC order', text: msg }) } catch { /* fan cancelled */ } }
+            else { try { await navigator.clipboard.writeText(msg); showToast('Copied — paste into WhatsApp, SMS or email') } catch { showToast('Could not share — copy the code instead', 'error') } }
+          }}><Share2 size={15} aria-hidden="true" /> Share / save</button>
+        </div>
+      </div>
+
       <ol className="shop-next">
         <li className="done"><b>Order sent</b><span>The club has your order.</span></li>
         {placed.paid ? <li className="done"><b>Paid with {PAY_LABEL[placed.method]}</b><span>Your payment of {mwk(placed.total)} was received.</span></li> : <li><b>{placed.method === 'cash' ? 'Club confirms' : 'Payment checked'}</b><span>{placed.method === 'cash' ? 'The club calls or WhatsApps you to confirm.' : `The club checks your ${PAY_LABEL[placed.method]} payment.`}</span></li>}
