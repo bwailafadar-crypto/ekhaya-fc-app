@@ -20,6 +20,7 @@ const MINUTE=Number(process.env.MINUTE||'45'),ADDED=Number(process.env.ADDED||'0
   note(`${f.home} v ${f.away} — ${MINUTE}${ADDED?'+'+ADDED:''}' commentary: "${TEXT}"${player?` [matched ${player.name}]`:PLAYER?` [player "${PLAYER}" NOT matched]`:''}`)
   if(!APPLY){note('PREVIEW — set APPLY=1 to save.');return}
   await ref.collection('events').add(ev)
+  await ref.update({eventCount:FieldValue.increment(1),updatedAt:FieldValue.serverTimestamp()})
   note('Saved — live viewers see it now.')
   process.exit(0)
 })().catch(e=>{console.log('::error::'+e.message);process.exit(1)})

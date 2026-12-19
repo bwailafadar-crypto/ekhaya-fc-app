@@ -1,6 +1,8 @@
 name: Fix eventcount
 on:
   workflow_dispatch:
+    inputs:
+      fixture: { required: false, default: '' }
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -18,6 +20,7 @@ jobs:
         run: |
           printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
-      - run: node scripts/fix-eventcount.cjs
+      - env: { FIXTURE: "${{ inputs.fixture }}" }
+        run: node scripts/fix-eventcount.cjs
       - if: always()
         run: rm -f "$RUNNER_TEMP/sa.json"
