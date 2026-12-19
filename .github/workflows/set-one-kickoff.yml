@@ -1,0 +1,25 @@
+name: Set one kickoff
+on:
+  workflow_dispatch:
+    inputs:
+      fixture: { description: "fixture id", required: true }
+      time: { description: "Malawi HH:MM", required: false, default: "14:30" }
+      apply: { description: "1 to save", required: false, default: "0" }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - name: Write key
+        env: { FIREBASE_SA: "${{ secrets.FIREBASE_SA }}" }
+        run: |
+          printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - env: { FIXTURE: "${{ inputs.fixture }}", TIME: "${{ inputs.time }}", APPLY: "${{ inputs.apply }}" }
+        run: node scripts/set-one-kickoff.cjs
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
