@@ -4,14 +4,14 @@ const { initializeApp, cert } = require('firebase-admin/app'); const { getFirest
 initializeApp({ credential: cert(JSON.parse(fs.readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS||path.join(os.homedir(),'ekhaya-keys','firebase-sa.json'),'utf8'))) })
 const db=getFirestore(); const note=(t)=>console.log(process.env.GITHUB_ACTIONS?`::notice::${t}`:t)
 const WRITE=process.env.WRITE==='1'
-const FIXTURE=process.env.FIXTURE||'2026-12-06-ekhaya-fc-v-mighty-wanderers'
+const FIXTURE=process.env.FIXTURE||'2026-12-19-ekhaya-fc-v-mitundu-baptist'
 
-// Starting XI v Mighty Wanderers (06-12-2026)
-const STARTERS=['Clever Mkungula','Hermas Masinja','Happy Mphepo','Charles Mafaiti','Samuel Rukura',
-  'Vincent Salawira','Moses Banda','Blessings Malinda','Levison Mnyenyembe','Chimwemwe Chunga','Francis Mchema']
+// Starting XI v Luanar Mitundu (19-12-2026)
+const STARTERS=['Clever Mkungula','Andrew Lameck','Happy Mphepo','Charles Mafaiti','Francis Chimbayo',
+  'Moses Banda','Isaiah Nyirenda','Blessings Malinda','Chimwemwe Chunga','Levison Mnyenyembe','Francis Mchema']
 // Substitutes
-const SUBS=['Joshua Waka','Andrew Lameck','Hope Mustafa','Francis Chimbayo','Joseph Saiwa',
-  'Isaiah Nyirenda','Wongani Kaponya','Allen Chihana','James Lumbe']
+const SUBS=['Joshua Waka','Fanizo Mwansambo','Joseph Saiwa','Hope Mustafa','Vincent Salawira',
+  'Alfred Chizinga','James Lumbe','Allen Chihana','Kenneth Mwale']
 const CAPTAIN='Happy Mphepo'
 
 const norm=(s)=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim()
