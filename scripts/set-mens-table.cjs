@@ -10,32 +10,32 @@ const WRITE=process.env.WRITE==='1'
 // form is stored oldest-first (newest last) — exactly as shown with newest on the right.
 // id: [pos, P, W, D, L, GF, GA, PTS, form(oldest-first)]
 const T={
- 'big-bullets':[1,22,14,7,1,33,11,49,'WWWDW'],
- 'silver-strikers':[2,22,12,7,3,31,15,43,'DWWDW'],
- 'mighty-wanderers':[3,22,11,7,4,34,16,40,'DWLDL'],
- 'blue-eagles':[4,22,12,2,8,32,25,38,'LDLLW'],
- 'ekhaya-fc':[5,22,8,8,6,23,18,32,'WLDWW'],
- 'mitundu-baptist':[6,22,7,10,5,21,19,31,'WDWDD'],
- 'chitipa-united':[7,21,8,5,8,14,20,29,'LDLWD'],
- 'red-lions':[8,21,7,7,7,18,18,28,'DLLWW'],
- 'masters-fc':[9,22,7,6,9,24,24,27,'DLLLD'],
- 'moyale-barracks':[10,22,6,9,7,22,25,27,'DWLDD'],
- 'civo-united':[11,22,6,6,10,12,19,24,'LDDDL'],
- 'dedza-dynamos':[12,22,5,8,9,15,27,23,'DLLLW'],
- 'kamuzu-barracks':[13,22,5,6,11,20,27,21,'DWDWL'],
- 'creck-sporting':[14,22,5,6,11,15,23,21,'WDLWD'],
- 'mafco':[15,22,5,5,12,16,28,20,'LWWDL'],
- 'karonga-united':[16,22,4,7,11,19,34,19,'DLDLL'],
+ 'big-bullets':[1,23,15,7,1,35,12,52],
+ 'silver-strikers':[2,23,13,7,3,36,17,46],
+ 'mighty-wanderers':[3,24,12,7,5,38,18,43],
+ 'blue-eagles':[4,23,12,3,8,32,25,39],
+ 'ekhaya-fc':[5,24,9,9,6,25,19,36],
+ 'mitundu-baptist':[6,24,7,11,6,21,21,32],
+ 'masters-fc':[7,24,8,6,10,26,28,30],
+ 'civo-united':[8,24,8,6,10,16,19,30],
+ 'chitipa-united':[9,23,8,6,9,14,23,30],
+ 'red-lions':[10,24,7,8,9,19,21,29],
+ 'moyale-barracks':[11,23,6,9,8,23,27,27],
+ 'mafco':[12,24,7,6,11,22,30,27],
+ 'creck-sporting':[13,23,6,6,11,19,24,24],
+ 'kamuzu-barracks':[14,24,5,6,13,21,32,21],
+ 'dedza-dynamos':[15,23,4,9,10,15,30,21],
+ 'karonga-united':[16,23,4,8,11,19,34,20],
 }
 ;(async()=>{
   const batch=db.batch(); let n=0
-  for(const [id,[pos,P,W,D,L,GF,GA,PTS,form]] of Object.entries(T)){
+  for(const [id,[pos,P,W,D,L,GF,GA,PTS]] of Object.entries(T)){
     const ref=db.doc(`standings/${id}`); const snap=await ref.get()
     if(!snap.exists){note(`MISSING standings doc: ${id}`);continue}
     if((snap.data().squad ?? 'men') === 'women'){note(`SKIP (women): ${id}`);continue}
     const prev=snap.data().position ?? pos
-    const data={ position:pos, previousPosition:prev, played:P, won:W, drawn:D, lost:L, goalsFor:GF, goalsAgainst:GA, goalDifference:GF-GA, points:PTS, form:form.split(''), updatedAt:FieldValue.serverTimestamp() }
-    note(`${pos}. ${snap.data().team}: P${P} ${W}-${D}-${L} ${GF}:${GA} GD${GF-GA} ${PTS}pts ${form}`)
+    const data={ position:pos, previousPosition:prev, played:P, won:W, drawn:D, lost:L, goalsFor:GF, goalsAgainst:GA, goalDifference:GF-GA, points:PTS, updatedAt:FieldValue.serverTimestamp() }
+    note(`${pos}. ${snap.data().team}: P${P} ${W}-${D}-${L} ${GF}:${GA} GD${GF-GA} ${PTS}pts`)
     if(WRITE) batch.set(ref,data,{merge:true}); n++
   }
   if(WRITE){await batch.commit(); note(`Saved ${n} men's rows (positions 1-16).`)} else note('DRY RUN (WRITE=1 to save)')
