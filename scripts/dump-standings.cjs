@@ -7,6 +7,8 @@ initializeApp({credential:cert(JSON.parse(fs.readFileSync(kf,'utf8')))});const d
 ;(async()=>{
   const live=(await db.collection('standings').get()).docs.map(d=>({id:d.id,...d.data()}))
   live.sort((a,b)=>(a.position??0)-(b.position??0))
+  const men=live.filter(r=>(r.squad??'men')==='men')
+  men.forEach(r=>console.log(`::notice::${String(r.position).padStart(2)} ${r.id} | P${r.played ?? r.matchesPlayed} W${r.won ?? r.wins} D${r.draw ?? r.drawn ?? r.draws} L${r.lost ?? r.losses} | ${r.goalsFor}:${r.goalsAgainst} | ${r.points}pts | form=${r.form||''}`))
   console.log('::notice::LIVE standings: '+live.map(r=>`${r.position}.${r.team.split(' ')[0]}(${r.points})`).join(' '))
   const snap=(await db.doc('publicData/snapshot').get()).data()
   const sStand=snap?.standings
