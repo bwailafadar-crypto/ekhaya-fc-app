@@ -10,22 +10,22 @@ const WRITE=process.env.WRITE==='1'
 // form is stored oldest-first (newest last) — exactly as shown with newest on the right.
 // id: [pos, P, W, D, L, GF, GA, PTS, form(oldest-first)]
 const T={
- 'big-bullets':[1,23,15,7,1,35,12,52],
- 'silver-strikers':[2,23,13,7,3,36,17,46],
+ 'big-bullets':[1,24,15,8,1,35,12,53],
+ 'silver-strikers':[2,24,13,8,3,36,17,47],
  'mighty-wanderers':[3,24,12,7,5,38,18,43],
- 'blue-eagles':[4,23,12,3,8,32,25,39],
+ 'blue-eagles':[4,24,13,3,8,35,27,42],
  'ekhaya-fc':[5,24,9,9,6,25,19,36],
  'mitundu-baptist':[6,24,7,11,6,21,21,32],
- 'masters-fc':[7,24,8,6,10,26,28,30],
- 'civo-united':[8,24,8,6,10,16,19,30],
- 'chitipa-united':[9,23,8,6,9,14,23,30],
+ 'chitipa-united':[7,24,8,7,9,15,24,31],
+ 'masters-fc':[8,24,8,6,10,26,28,30],
+ 'civo-united':[9,24,8,6,10,16,19,30],
  'red-lions':[10,24,7,8,9,19,21,29],
- 'moyale-barracks':[11,23,6,9,8,23,27,27],
+ 'moyale-barracks':[11,24,6,9,9,25,30,27],
  'mafco':[12,24,7,6,11,22,30,27],
- 'creck-sporting':[13,23,6,6,11,19,24,24],
- 'kamuzu-barracks':[14,24,5,6,13,21,32,21],
- 'dedza-dynamos':[15,23,4,9,10,15,30,21],
- 'karonga-united':[16,23,4,8,11,19,34,20],
+ 'creck-sporting':[13,24,6,7,11,19,24,25],
+ 'dedza-dynamos':[14,24,5,9,10,18,30,24],
+ 'kamuzu-barracks':[15,24,5,6,13,21,32,21],
+ 'karonga-united':[16,24,4,8,12,19,37,20],
 }
 ;(async()=>{
   const batch=db.batch(); let n=0
