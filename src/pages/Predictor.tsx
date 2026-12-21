@@ -19,11 +19,11 @@ import { saveErrorText } from '../utils/fanZone'
 const MAX_GOALS = 20
 type Kind = 'score' | 'scorer' | 'motm'
 
-const PREDICTOR_POINTS: Record<Kind, number> = { score: 5, scorer: 3, motm: 3 }
+const PREDICTOR_POINTS: Record<Kind, number> = { score: 5, scorer: 10, motm: 3 }
 
 const KINDS: Array<{ id: Kind; label: string; icon: typeof Goal; hint: string }> = [
-  { id: 'score', label: 'Correct score', icon: Target, hint: 'Call the exact full-time score. Hardest to get, worth the most.' },
-  { id: 'scorer', label: 'Goalscorer', icon: Goal, hint: 'Pick an Ekhaya player to score.' },
+  { id: 'scorer', label: 'Goalscorer', icon: Goal, hint: 'Pick an Ekhaya player to score — your best chance to win the prize.' },
+  { id: 'score', label: 'Correct score', icon: Target, hint: 'Call the exact full-time score.' },
   { id: 'motm', label: 'Man of the Match', icon: Star, hint: 'Pick who will be named Man of the Match.' },
 ]
 
@@ -68,7 +68,7 @@ function PredictMatch({ fixture, squadPlayers }: { fixture: Fixture; squadPlayer
   const [playerD, setPlayerD] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const activeKind = kind ?? saved?.type ?? 'score'
+  const activeKind = kind ?? saved?.type ?? 'scorer'
   const home = homeD ?? saved?.home ?? 1
   const away = awayD ?? saved?.away ?? 0
   const playerId = playerD ?? saved?.playerId ?? ''
@@ -192,7 +192,7 @@ function PredictorBoard() {
   const scores = useFirestoreCollection<PredictorScore>('predictorScores')
   if (scores.loading) return <Card className="pr-board"><Skeleton className="fz-board-skeleton" /></Card>
   const rows = scores.items.filter((r) => (r.points ?? 0) > 0).sort((a, b) => (b.points ?? 0) - (a.points ?? 0))
-  if (!rows.length) return <Card className="pr-board"><p className="pr-board-empty">No points yet — be the first to predict and climb the table. Correct score = 5 points, goalscorer and Man of the Match = 3 points each.</p></Card>
+  if (!rows.length) return <Card className="pr-board"><p className="pr-board-empty">No points yet — be the first to predict and climb the table. Goalscorer = 10 points, correct score = 5, Man of the Match = 3.</p></Card>
   const myIndex = rows.findIndex((r) => r.id === user?.uid)
   const top = rows.slice(0, 15)
   return (
@@ -218,7 +218,7 @@ export default function Predictor() {
   const players = useFirestoreCollection<Player>('players')
 
   const leagueMen = useMemo(() => fixtures.items.filter((f) => !f.isTest && (f.squad ?? 'men') === 'men' && competitionOf(f.competition).kind === 'league'), [fixtures.items])
-  const upcoming = useMemo(() => sortByDate(leagueMen.filter((f) => f.status === 'upcoming'), 'asc').slice(0, 2), [leagueMen])
+  const upcoming = useMemo(() => sortByDate(leagueMen.filter((f) => f.status === 'upcoming'), 'asc').slice(0, 1), [leagueMen])
   const lastPlayed = useMemo(() => sortByDate(leagueMen.filter(isPlayed), 'desc')[0], [leagueMen])
   const menPlayers = useMemo(() => players.items.filter((p) => (p.squad ?? 'men') === 'men').sort((a, b) => (a.number ?? 99) - (b.number ?? 99)), [players.items])
 
@@ -226,23 +226,23 @@ export default function Predictor() {
 
   return (
     <div className="predictor">
-      <PageHeader eyebrow="Win a prize" title="Predictor" description="Predict Ekhaya's league matches · Malawi time (CAT)" />
+      <PageHeader eyebrow="Win a prize" title="Predictor" description="Predict Ekhaya's next league match · Malawi time (CAT)" />
 
       <Card className="pr-prize">
         <div className="pr-prize-icons" aria-hidden="true"><Gift size={22} /><Ticket size={22} /></div>
         <div>
           <strong>Win an Ekhaya jersey or a match ticket</strong>
-          <p>Predict two league matches each fortnight. Every correct call earns you an entry into the prize draw — the more you get right, the better your chances.</p>
+          <p>Predict Ekhaya's next match. Pick the right goalscorer for your best chance to win — it's worth the most points, and every point is an entry into the prize draw.</p>
         </div>
       </Card>
 
       {fixtures.error && <p className="live-error" role="alert">Matches could not be loaded. Check your connection.</p>}
 
       <section className="pr-section">
-        <h2 className="pr-section-title"><Target size={17} aria-hidden="true" /> This fortnight</h2>
+        <h2 className="pr-section-title"><Target size={17} aria-hidden="true" /> Next match</h2>
         {upcoming.length
           ? upcoming.map((f) => <PredictMatch key={f.id} fixture={f} squadPlayers={menPlayers} />)
-          : <EmptyState icon={CalendarDays} title="No league matches open yet" description="The next league fixtures will appear here as soon as they are scheduled. Check back soon." />}
+          : <EmptyState icon={CalendarDays} title="No league match open yet" description="The next league fixture will appear here as soon as it is scheduled. Check back soon." />}
       </section>
 
       {lastPlayed && user && (
@@ -266,7 +266,7 @@ export default function Predictor() {
         </section>
       )}
 
-      <p className="pr-foot">Correct score = 5 points · Goalscorer = 3 points · Man of the Match = 3 points. Predictions lock at kick-off, and every point is an entry into the fortnightly prize draw for a jersey or a match ticket.</p>
+      <p className="pr-foot">Goalscorer = 10 points · Correct score = 5 points · Man of the Match = 3 points. Picking the right goalscorer gives you the best chance to win. Predictions lock at kick-off, and every point is an entry into the prize draw for a jersey or a match ticket.</p>
     </div>
   )
 }
