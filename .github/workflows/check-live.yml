@@ -5,20 +5,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - name: Probe live site for team-logos code
+      - name: Find LeagueTable chunk and check for logo
         run: |
           base=https://ekhaya-fc-app.web.app
-          echo "== sw.js precache asset list =="
-          curl -s "$base/sw.js" -o sw.js || echo "no sw.js"
-          # collect js chunk paths from the precache manifest
-          grep -oE '"(assets|/assets)/[A-Za-z0-9_.-]+\.js"' sw.js | tr -d '"' | sed 's#^assets#/assets#' | sort -u > js.txt
-          echo "chunks found: $(wc -l < js.txt)"
-          found=0
-          while read -r f; do
+          curl -s "$base/sw.js" -o sw.js
+          grep -oE '(assets|/assets)/[A-Za-z0-9_.-]+\.js' sw.js | sed 's#^assets#/assets#' | sort -u > js.txt
+          for f in $(cat js.txt); do
             u="$base$f"; [ "${f:0:1}" = "/" ] || u="$base/$f"
-            if curl -s "$u" | grep -q "team-logos/"; then echo "FOUND team-logos in $f"; found=1; fi
-          done < js.txt
-          echo "== result: team-logos in deployed bundle = $found =="
-          # also confirm a logo asset is actually served
-          code=$(curl -s -o /dev/null -w '%{http_code}' "$base/team-logos/big-bullets.png")
-          echo "big-bullets.png HTTP $code"
+            body=$(curl -s "$u")
+            if echo "$body" | grep -q "standings-form-heading"; then
+              echo "LeagueTable chunk = $f"
+              echo "  has team-logos/ : $(echo "$body" | grep -c 'team-logos/')"
+              echo "  has standings-team-content : $(echo "$body" | grep -c 'standings-team-content')"
+              echo "  has TeamLogo import ref : $(echo "$body" | grep -oE 'team-logos/|TeamLogo' | sort -u | tr '\n' ' ')"
+            fi
+          done
