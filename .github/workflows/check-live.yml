@@ -1,16 +1,24 @@
-# READ-ONLY: shows which app version the live website is serving.
-name: Check live version
-on:
-  workflow_dispatch:
+name: Check live bundle
+on: { workflow_dispatch: {} }
 jobs:
-  check:
+  c:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
-      - name: Check
+      - name: Probe live site for team-logos code
         run: |
-          html=$(curl -s https://ekhaya-fc-app.web.app/)
-          js=$(echo "$html" | grep -o 'assets/index-[A-Za-z0-9_-]*\.js' | head -1)
-          sw=$(curl -s https://ekhaya-fc-app.web.app/sw.js | grep -o 'index-[A-Za-z0-9_-]*\.js' | head -1)
-          crest=$(curl -s "https://ekhaya-fc-app.web.app/$js" | grep -c "nh-hero-crest")
-          flags=$(curl -s "https://firestore.googleapis.com/v1/projects/ekhaya-fc-app/databases/(default)/documents/appConfig/flags" | tr -d '\n' | grep -o '"newHome"[^}]*}' | head -1)
-          echo "::notice::page=$js sw=$sw crest_in_bundle=$crest newHome_flag=${flags:-not-set}"
+          base=https://ekhaya-fc-app.web.app
+          echo "== sw.js precache asset list =="
+          curl -s "$base/sw.js" -o sw.js || echo "no sw.js"
+          # collect js chunk paths from the precache manifest
+          grep -oE '"(assets|/assets)/[A-Za-z0-9_.-]+\.js"' sw.js | tr -d '"' | sed 's#^assets#/assets#' | sort -u > js.txt
+          echo "chunks found: $(wc -l < js.txt)"
+          found=0
+          while read -r f; do
+            u="$base$f"; [ "${f:0:1}" = "/" ] || u="$base/$f"
+            if curl -s "$u" | grep -q "team-logos/"; then echo "FOUND team-logos in $f"; found=1; fi
+          done < js.txt
+          echo "== result: team-logos in deployed bundle = $found =="
+          # also confirm a logo asset is actually served
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$base/team-logos/big-bullets.png")
+          echo "big-bullets.png HTTP $code"
