@@ -47,6 +47,9 @@ export default function PwaUpdateNotice() {
         }
         updateReadyRef.current = true
         setUpdateReady(true)
+        // Also apply on its own shortly after, so a fan who never taps the bar
+        // or backgrounds the app still moves onto the new version quickly.
+        window.setTimeout(() => { if (updateReadyRef.current) applyUpdate() }, 15000)
       },
       onRegisteredSW: (_url, reg) => {
         if (!reg) return
