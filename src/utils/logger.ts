@@ -29,7 +29,7 @@ function write(level: Level, context: string, details: unknown) {
 }
 
 // Network blips and offline moments are normal on mobile; not worth reporting.
-const IGNORE = /network|offline|failed to fetch|load failed|unavailable|deadline-exceeded|quota|ResizeObserver loop|aborted/i
+const IGNORE = /network|offline|failed to fetch|load failed|unavailable|deadline-exceeded|quota|ResizeObserver loop|aborted|recaptcha|app ?check|timeout/i
 
 async function report(context: string, error: unknown) {
   if (config.environment === 'development' || !currentUid) return
