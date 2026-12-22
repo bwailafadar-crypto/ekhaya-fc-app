@@ -109,6 +109,21 @@ h1, h2, h3, .number, .score { font-family: 'Oswald', sans-serif; }
 .menu-item:active { transform: scale(.99); border-color: var(--gold); }
 .menu-icon { color: var(--gold-dark); }
 .menu-item .arrow { margin-left: auto; color: #99958A; }
+/* Install popup — asks fans to add the app on open */
+.install-modal-backdrop { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgb(14 14 14 / 55%); animation: installFade .18s ease; }
+.install-modal { position: relative; width: min(360px, 100%); background: var(--card); border-radius: 20px; padding: 26px 22px 16px; text-align: center; box-shadow: 0 20px 50px rgb(0 0 0 / 32%); }
+.install-modal-close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); border-radius: 50%; cursor: pointer; }
+.install-modal-crest { display: block; margin: 0 auto 12px; border-radius: 16px; }
+.install-modal h2 { margin: 0 0 7px; font-family: 'Oswald', sans-serif; font-size: 23px; color: var(--ink); }
+.install-modal p { margin: 0 0 18px; font-size: 14px; color: var(--muted); line-height: 1.5; }
+.install-modal-cta { width: 100%; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 700; color: #fff; background: var(--ink); border: 0; border-radius: 12px; cursor: pointer; }
+.install-modal-cta:active { transform: scale(.98); }
+.install-modal-steps { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.install-modal-steps li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink); background: #F6F3EA; border: 1px solid var(--line); border-radius: 11px; padding: 11px 12px; }
+.install-modal-steps svg { flex: none; color: var(--gold-dark); }
+.install-modal-dots { flex: none; width: 17px; text-align: center; font-weight: 800; font-size: 18px; color: var(--gold-dark); }
+.install-modal-later { margin-top: 8px; background: transparent; border: 0; color: var(--gold-dark); font-size: 14px; font-weight: 600; cursor: pointer; padding: 8px; }
+@keyframes installFade { from { opacity: 0 } to { opacity: 1 } }
 /* More page — grouped settings style */
 .more-page { display: flex; flex-direction: column; gap: 22px; }
 .menu-section { display: flex; flex-direction: column; gap: 8px; }

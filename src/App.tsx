@@ -13,7 +13,7 @@ import { ForgotPasswordPage, LoginPage, SignUpPage } from './pages/auth/AuthPage
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import InstallPromptProvider from './components/InstallPromptProvider'
-import InstallBanner from './components/InstallBanner'
+import InstallModal from './components/InstallModal'
 import PwaUpdateNotice from './components/PwaUpdateNotice'
 
 // Only Home and the sign-in pages load up front; every other page downloads
@@ -99,7 +99,7 @@ export default function App() {
                 <Route path="*" element={<NotFound />} />
               </Route>
               </Routes>
-              <InstallBanner />
+              <InstallModal />
               <PwaUpdateNotice />
               </AppLock>
               </>
