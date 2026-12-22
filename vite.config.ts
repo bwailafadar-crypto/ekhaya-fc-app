@@ -51,6 +51,12 @@ export default defineConfig({
         '**/node_modules/**',
         'team-logos/!(ekhaya-fc).png',
         'downloads/**',
+        // Home-screen / install icons are fetched by the OS when needed,
+        // not required in the app's offline bundle — keep them out of precache.
+        'pwa-icon-192.png',
+        'pwa-icon-512.png',
+        'pwa-icon-maskable-512.png',
+        'apple-touch-icon.png',
         // The alerts worker is registered separately and must never be cached.
         'firebase-messaging-sw.js',
         // Sponsor logos scroll in a decorative band; load from network, not
