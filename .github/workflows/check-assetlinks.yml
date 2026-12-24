@@ -1,0 +1,14 @@
+name: Check assetlinks
+on: { workflow_dispatch: {} }
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - run: |
+          u=https://ekhaya-fc-app.web.app/.well-known/assetlinks.json
+          code=$(curl -s -o body.json -w '%{http_code}' "$u")
+          ct=$(curl -s -o /dev/null -w '%{content_type}' "$u")
+          echo "HTTP $code  content-type: $ct"
+          echo "---- body ----"; cat body.json; echo
+          grep -q "ekhaya_fc_app.twa" body.json && echo "ASSETLINKS OK" || echo "ASSETLINKS MISSING/WRONG"

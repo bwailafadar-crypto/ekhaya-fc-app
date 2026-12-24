@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.web.ekhaya_fc_app.twa",
+      "sha256_cert_fingerprints": ["57:B6:23:6A:E8:EA:75:AF:DF:0B:BD:5D:B9:B7:AC:B0:B6:81:36:4E:E7:F4:85:2A:12:89:A5:EF:8B:52:E3:A8"]
+    }
+  }
+]
