@@ -1,0 +1,44 @@
+# On-demand security scan: looks for new/rogue admins, sign-up floods and
+# tampered (underpaid) shop orders, and reports in the run summary. Reads data
+# only (plus its own bookkeeping marker); it changes no fan or app data.
+#   backup = yes  -> also save a full data backup artifact (kept 14 days)
+name: Security scan
+on:
+  workflow_dispatch:
+    inputs:
+      backup:
+        description: 'yes = also take a full backup; no = scan only'
+        required: false
+        default: 'no'
+permissions:
+  contents: read
+concurrency:
+  group: security-scan
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i firebase-admin@14 --no-save --no-audit --no-fund
+      - name: Write key
+        env: { FIREBASE_SA: "${{ secrets.FIREBASE_SA }}" }
+        run: |
+          printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Scan
+        run: node scripts/security-check.cjs ${{ github.event.inputs.backup == 'yes' && ' ' || '--no-backup' }}
+      - name: Keep the backup (14 days)
+        if: always() && github.event.inputs.backup == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ekhaya-backup-scan-${{ github.run_number }}
+          path: backup/
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Remove key and backup
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/sa.json" backup
