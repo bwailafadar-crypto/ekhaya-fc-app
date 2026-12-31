@@ -1,0 +1,67 @@
+# Restore Firestore from a daily backup (made by the Daily security check).
+# Use this for a recovery drill or a real recovery.
+#   1. Find the Daily security check run that holds the backup you want and note
+#      its run (the number in its URL) and the artifact name (ekhaya-backup-<n>).
+#   2. Run this with those values. It is a DRY RUN unless you set apply = yes.
+#   3. For a safe drill, leave the project as the default (it refuses to write to
+#      production unless confirmed). To restore production on purpose, set
+#      apply = yes AND confirm_production = yes.
+name: Restore from backup
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: The Daily security run id that has the backup (from its URL)
+        required: true
+      artifact:
+        description: Backup artifact name (e.g. ekhaya-backup-42)
+        required: true
+      only:
+        description: Restore just one collection file (optional, e.g. users)
+        required: false
+        default: ''
+      apply:
+        description: 'yes = actually write; anything else = dry run'
+        required: false
+        default: 'no'
+      confirm_production:
+        description: 'yes = allow writing to the LIVE project (needed only for a real restore)'
+        required: false
+        default: 'no'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: restore-backup
+  cancel-in-progress: false
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i firebase-admin@14 --no-save --no-audit --no-fund
+      - name: Download the backup
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "${{ github.event.inputs.run_id }}" --name "${{ github.event.inputs.artifact }}" --dir backup --repo "${{ github.repository }}"
+      - name: Write key
+        env: { FIREBASE_SA: "${{ secrets.FIREBASE_SA }}" }
+        run: |
+          printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - name: Restore
+        env:
+          APPLY: ${{ github.event.inputs.apply }}
+          ONLY: ${{ github.event.inputs.only }}
+          I_UNDERSTAND_PRODUCTION: ${{ github.event.inputs.confirm_production == 'yes' && '1' || '' }}
+        run: |
+          args="--dir backup"
+          [ "$APPLY" = "yes" ] && args="$args --apply"
+          [ -n "$ONLY" ] && args="$args --only $ONLY"
+          node scripts/restore-backup.cjs $args
+      - name: Remove key and backup
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/sa.json" backup

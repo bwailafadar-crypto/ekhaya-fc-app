@@ -22,14 +22,23 @@ jobs:
         env:
           FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
           PAYCHANGU_SECRET_KEY: ${{ secrets.PAYCHANGU_SECRET_KEY }}
+          PAYCHANGU_WEBHOOK_SECRET: ${{ secrets.PAYCHANGU_WEBHOOK_SECRET }}
         run: |
           printf '%s' "$FIREBASE_SA" > "$RUNNER_TEMP/sa.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+          : > functions/.env
           if [ -n "$PAYCHANGU_SECRET_KEY" ]; then
-            printf 'PAYCHANGU_SECRET_KEY=%s\n' "$PAYCHANGU_SECRET_KEY" > functions/.env
+            printf 'PAYCHANGU_SECRET_KEY=%s\n' "$PAYCHANGU_SECRET_KEY" >> functions/.env
             echo "PayChangu key: set"
           else
             echo "::warning::PAYCHANGU_SECRET_KEY secret is not set yet: the server goes live but payments stay off."
+          fi
+          # Webhook signing: when this secret is set, forged webhook calls are rejected.
+          if [ -n "$PAYCHANGU_WEBHOOK_SECRET" ]; then
+            printf 'PAYCHANGU_WEBHOOK_SECRET=%s\n' "$PAYCHANGU_WEBHOOK_SECRET" >> functions/.env
+            echo "PayChangu webhook secret: set (signature checking on)"
+          else
+            echo "::warning::PAYCHANGU_WEBHOOK_SECRET not set: webhook signatures are not checked yet (payments are still verified directly with PayChangu)."
           fi
       - name: Deploy functions
         run: npx --yes firebase-tools@14.9.0 deploy --only functions --project ekhaya-fc-app --force --non-interactive

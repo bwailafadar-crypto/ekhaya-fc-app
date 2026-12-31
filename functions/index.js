@@ -15,7 +15,7 @@ const { initializeApp } = require('firebase-admin/app')
 const { getAuth } = require('firebase-admin/auth')
 const { getFirestore, FieldValue } = require('firebase-admin/firestore')
 const { getMessaging } = require('firebase-admin/messaging')
-const { randomUUID } = require('node:crypto')
+const { randomUUID, createHmac, timingSafeEqual } = require('node:crypto')
 
 initializeApp()
 const db = getFirestore()
@@ -160,9 +160,26 @@ exports.shopPayCheck = onRequest({ cors: true }, async (req, res) => {
   } catch (error) { return error.code === 401 ? fail(res, error) : res.json({ status: 'pending' }) }
 })
 
+// PayChangu signs each webhook (HMAC-SHA256 of the raw body, "Signature" header)
+// with the webhook secret from its dashboard. When PAYCHANGU_WEBHOOK_SECRET is
+// set, calls without a matching signature are refused at the door. Either way,
+// a payment is only ever marked paid after we ask PayChangu ourselves, so this
+// is defence-in-depth, not the only check.
+function webhookSignatureOk(req) {
+  const secret = (process.env.PAYCHANGU_WEBHOOK_SECRET || '').trim()
+  if (!secret) return true
+  const raw = Buffer.isBuffer(req.rawBody) ? req.rawBody : Buffer.from(JSON.stringify(req.body || {}), 'utf8')
+  const given = String(req.get('signature') || req.get('Signature') || '').trim().toLowerCase()
+  const expected = createHmac('sha256', secret).update(raw).digest('hex')
+  const givenBuf = Buffer.from(given)
+  const expectedBuf = Buffer.from(expected)
+  return givenBuf.length === expectedBuf.length && timingSafeEqual(givenBuf, expectedBuf)
+}
+
 // PayChangu calls this when a payment changes. We never trust what the call
 // says: we look the payment up and ask PayChangu ourselves.
 exports.shopPayWebhook = onRequest(async (req, res) => {
+  if (!webhookSignatureOk(req)) return res.status(401).json({ error: 'Bad signature.' })
   const body = req.body || {}
   const data = body.data || {}
   const candidates = [body.charge_id, data.charge_id, body.tx_ref, data.tx_ref, body.reference, data.reference].filter((v) => v != null)
