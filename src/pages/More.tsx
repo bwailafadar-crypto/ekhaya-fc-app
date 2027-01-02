@@ -103,7 +103,8 @@ export default function More() {
 
       <div className="more-footer">
         <LogoutButton />
-        <p className="legal-links"><a href="/privacy.html" target="_blank" rel="noreferrer">Privacy Policy</a> · <a href="/delete-account.html" target="_blank" rel="noreferrer">Delete your account</a></p>
+        <p className="legal-links"><a href="/privacy.html" target="_blank" rel="noreferrer">Privacy Policy</a> · <a href="/terms.html" target="_blank" rel="noreferrer">Terms</a> · <a href="/delete-account.html" target="_blank" rel="noreferrer">Delete your account</a></p>
+        <p className="legal-links"><a href="mailto:ekhayafootballclub1@gmail.com">Contact support</a> · <a href="tel:+265983333372">0983 333 372</a></p>
         <p className="app-version">Version {__APP_BUILD__}</p>
       </div>
     </div>

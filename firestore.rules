@@ -704,6 +704,24 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Fan reports of a chat message. A fan can file their own report; only the
+    // club can read or clear them. (Report/block is an app-store requirement
+    // for user chat.)
+    match /chatReports/{reportId} {
+      allow read, delete: if isAdmin();
+      allow create: if canPlay()
+        && request.resource.data.keys().hasOnly(['fixtureId', 'messageId', 'uid', 'name', 'text', 'reportedBy', 'createdAt'])
+        && request.resource.data.keys().hasAll(['fixtureId', 'messageId', 'uid', 'reportedBy', 'createdAt'])
+        && request.resource.data.reportedBy == request.auth.uid
+        && request.resource.data.fixtureId is string && request.resource.data.fixtureId.size() <= 200
+        && request.resource.data.messageId is string && request.resource.data.messageId.size() <= 200
+        && request.resource.data.uid is string && request.resource.data.uid.size() <= 200
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 120))
+        && (!('text' in request.resource.data) || (request.resource.data.text is string && request.resource.data.text.size() <= 200))
+        && request.resource.data.createdAt == request.time;
+      allow update: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
